@@ -27,8 +27,8 @@ export type ApiBarber = {
   specialty: string;
   /** Data URI da foto, ou string vazia quando o barbeiro ainda não enviou. */
   photo: string;
-  /** Só chega para a equipe. Vazio no que o cliente recebe. */
-  notifyPhone?: string;
+  /** Inscrição de push como JSON, ou vazio. Só chega pro próprio barbeiro. */
+  pushSubscription?: string;
   active: boolean;
 };
 
@@ -79,8 +79,10 @@ export type Bootstrap = {
   appointments: ApiAppointment[];
   blocks: ApiBlock[];
   busySlots: BusySlot[];
-  /** Falso enquanto as credenciais da Meta não estiverem configuradas. */
-  whatsappReady?: boolean;
+  /** Falso enquanto o servidor não tiver as chaves VAPID configuradas. */
+  pushReady?: boolean;
+  /** Só vem para o barbeiro: é o que o navegador usa para se inscrever. */
+  vapidPublicKey?: string;
 };
 
 export type ApiAccount = {
@@ -110,7 +112,6 @@ export type ApiNotification = {
   kind: string;
   status: string;
   error: string;
-  toPhone: string;
   createdAt: string;
   client: string;
   barberName: string;
@@ -206,8 +207,14 @@ export const api = {
   addBarber: (name: string, specialty: string) =>
     call<{ barber: ApiBarber }>("/api/barbers", { method: "POST", body: body({ name, specialty }) }),
 
-  updateBarber: (id: string, changes: { active?: boolean; name?: string; specialty?: string; notifyPhone?: string; photo?: string }) =>
+  updateBarber: (id: string, changes: { active?: boolean; name?: string; specialty?: string; photo?: string }) =>
     call<{ ok: true }>("/api/barbers", { method: "PATCH", body: body({ id, ...changes }) }),
+
+  subscribePush: (id: string, subscription: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
+    call<{ ok: true }>("/api/barbers", { method: "PATCH", body: body({ id, pushSubscription: subscription }) }),
+
+  unsubscribePush: (id: string) =>
+    call<{ ok: true }>("/api/barbers", { method: "PATCH", body: body({ id, pushSubscription: null }) }),
 
   updateSettings: (changes: Partial<ApiShop> & { clearDemo?: boolean }) =>
     call<{ ok: true }>("/api/settings", { method: "PATCH", body: body(changes) }),

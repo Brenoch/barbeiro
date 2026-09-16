@@ -30,8 +30,8 @@ type Barber = {
   name: string;
   specialty: string;
   photo: string;
-  /** Vem vazio para o cliente: é dado interno da equipe. */
-  notifyPhone: string;
+  /** JSON da inscrição de push, ou vazio. Vem vazio para o cliente. */
+  pushSubscription: string;
   active: boolean;
 };
 
@@ -79,7 +79,9 @@ type StoreData = {
   availability: Record<string, WorkDay[]>;
   shopName: string;
   neighborhood: string;
-  whatsappReady: boolean;
+  pushReady: boolean;
+  /** Só vem preenchido para o barbeiro: é o que o navegador usa pra assinar. */
+  vapidPublicKey: string;
 };
 
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -102,7 +104,8 @@ const emptyData: StoreData = {
   availability: {},
   shopName: "Bart do Corte",
   neighborhood: "Campo Grande · RJ",
-  whatsappReady: false,
+  pushReady: false,
+  vapidPublicKey: "",
 };
 
 /** Converte a resposta da API no formato que as telas já consomem. */
@@ -116,7 +119,7 @@ function toStoreData(payload: Bootstrap): StoreData {
 
   return {
     services: payload.services,
-    barbers: payload.barbers.map(item => ({ ...item, notifyPhone: item.notifyPhone ?? "" })),
+    barbers: payload.barbers.map(item => ({ ...item, pushSubscription: item.pushSubscription ?? "" })),
     appointments: payload.appointments.map(item => ({
       ...item,
       paymentMethod: (item.paymentMethod ?? undefined) as Appointment["paymentMethod"],
@@ -127,7 +130,8 @@ function toStoreData(payload: Bootstrap): StoreData {
     availability,
     shopName: payload.shop.shopName,
     neighborhood: payload.shop.neighborhood,
-    whatsappReady: payload.whatsappReady ?? false,
+    pushReady: payload.pushReady ?? false,
+    vapidPublicKey: payload.vapidPublicKey ?? "",
   };
 }
 
@@ -529,7 +533,7 @@ export default function BartApp() {
             {screen === "management" && role === "barber" && <EarningsScreen appointments={completed.filter(item => item.barberId === currentBarberId)} revenue={barberRevenue.month} />}
             {screen === "management" && role === "admin" && <ManagementScreen data={data} run={run} newService={newService} setNewService={setNewService} addService={addService} />}
             {screen === "security" && role === "admin" && <SecurityScreen setToast={setToast} />}
-            {screen === "profile" && session && <ProfileScreen session={session} whatsappReady={data.whatsappReady} barber={currentBarberId ? barbers.get(currentBarberId) ?? null : null} run={run} logout={logout} />}
+            {screen === "profile" && session && <ProfileScreen session={session} pushReady={data.pushReady} vapidPublicKey={data.vapidPublicKey} barber={currentBarberId ? barbers.get(currentBarberId) ?? null : null} run={run} logout={logout} />}
           </>}
         </div>
 
@@ -990,19 +994,21 @@ function ServiceRow({ item, run }: { item: Service; run: (action: () => Promise<
   </article>;
 }
 
-/** Linha de barbeiro, com renomear para corrigir cadastro errado. */
+/**
+ * Linha de barbeiro, com renomear para corrigir cadastro errado.
+ *
+ * Quem liga os avisos é o próprio barbeiro, no Perfil dele: a inscrição de
+ * notificação nasce do navegador da pessoa, o proprietário não tem como
+ * digitar isso por fora.
+ */
 function BarberRow({ item, run }: { item: Barber; run: (action: () => Promise<unknown>, successMessage?: string) => Promise<boolean> }) {
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState({ name: item.name, specialty: item.specialty, notifyPhone: item.notifyPhone });
+  const [draft, setDraft] = useState({ name: item.name, specialty: item.specialty });
 
   async function save() {
     if (draft.name.trim().length < 2) return;
     const ok = await run(
-      () => api.updateBarber(item.id, {
-        name: draft.name.trim(),
-        specialty: draft.specialty.trim(),
-        notifyPhone: draft.notifyPhone.trim(),
-      }),
+      () => api.updateBarber(item.id, { name: draft.name.trim(), specialty: draft.specialty.trim() }),
       "Barbeiro atualizado",
     );
     if (ok) setEditing(false);
@@ -1010,9 +1016,9 @@ function BarberRow({ item, run }: { item: Barber; run: (action: () => Promise<un
 
   if (!editing) {
     return <article>
-      <div><b>{item.name}</b><span>{item.notifyPhone ? `Avisa em ${item.notifyPhone}` : item.specialty || "Sem especialidade"}</span></div>
+      <div><b>{item.name}</b><span>{item.specialty || "Sem especialidade"}</span></div>
       <div className="manage-actions">
-        <button className="link-action" onClick={() => { setDraft({ name: item.name, specialty: item.specialty, notifyPhone: item.notifyPhone }); setEditing(true); }}>EDITAR</button>
+        <button className="link-action" onClick={() => { setDraft({ name: item.name, specialty: item.specialty }); setEditing(true); }}>EDITAR</button>
         <button className={item.active ? "toggle active" : "toggle"} aria-label={`Ativar ou desativar ${item.name}`} onClick={() => run(() => api.updateBarber(item.id, { active: !item.active }), item.active ? "Barbeiro desativado" : "Barbeiro reativado")}><i /></button>
       </div>
     </article>;
@@ -1022,7 +1028,6 @@ function BarberRow({ item, run }: { item: Barber; run: (action: () => Promise<un
     <div className="edit-fields">
       <label>NOME<input value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
       <label>ESPECIALIDADE<input value={draft.specialty} onChange={event => setDraft({ ...draft, specialty: event.target.value })} placeholder="Ex.: Fade e navalhado" /></label>
-      <label>WHATSAPP PARA AVISOS<input inputMode="tel" value={draft.notifyPhone} onChange={event => setDraft({ ...draft, notifyPhone: event.target.value })} placeholder="(21) 99999-9999" /></label>
       <div className="edit-actions">
         <button onClick={save}>SALVAR</button>
         <button className="ghost" onClick={() => setEditing(false)}>CANCELAR</button>
@@ -1206,15 +1211,15 @@ function SecurityScreen({ setToast }: { setToast: (message: string) => void }) {
       </article>) : <EmptyState title="Nenhum aparelho conectado" text="Os acessos da equipe aparecem aqui." />}</div>
       <p className="device-note">O login não expira: a equipe e os clientes seguem conectados até sair pelo botão, limpar os dados do navegador ou ter o acesso encerrado aqui.{clientCount > 0 && ` Hoje há ${clientCount} aparelho${clientCount === 1 ? "" : "s"} de cliente conectado${clientCount === 1 ? "" : "s"}.`}</p>
 
-      <SectionTitle overline="WHATSAPP" title="Avisos enviados" />
+      <SectionTitle overline="NOTIFICAÇÕES" title="Avisos enviados" />
       {notificationLog.length === 0
-        ? <EmptyState title="Nenhum aviso ainda" text="Assim que um agendamento disparar uma mensagem, ela aparece aqui." />
+        ? <EmptyState title="Nenhum aviso ainda" text="Assim que um agendamento disparar uma notificação, ela aparece aqui." />
         : <>
           {failedCount > 0 && <p className="notify-log-warning" role="alert">{failedCount === 1 ? "1 aviso não chegou" : `${failedCount} avisos não chegaram`} ao destino nos últimos registros.</p>}
           <div className="notify-log">{notificationLog.map(item => <article key={item.id} className={item.status}>
             <div>
               <b>{item.kind === "created" ? "Novo agendamento" : "Cancelamento"} · {item.barberName || "barbeiro"}</b>
-              <small>{item.client || "cliente"} · {item.toPhone} · {whenLabel(item.createdAt)}</small>
+              <small>{item.client || "cliente"} · {whenLabel(item.createdAt)}</small>
               {item.status === "failed" && <small className="notify-log-error">{item.error || "Falha não detalhada."}</small>}
             </div>
             <em className={item.status}>{item.status === "sent" ? "ENVIADO" : "FALHOU"}</em>
@@ -1271,49 +1276,146 @@ function BarberPhotoCard({ barber, run }: { barber: Barber; run: (action: () => 
   </section>;
 }
 
+/** "BESUR..." vira o formato que o navegador exige pra assinar o push. */
+function vapidKeyToBytes(base64url: string) {
+  const padding = "=".repeat((4 - (base64url.length % 4)) % 4);
+  const base64 = (base64url + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from(raw, char => char.charCodeAt(0));
+}
+
+/** Onde o iPhone só entrega push se o site foi instalado na Tela de Início. */
+function isIosStandaloneRequired() {
+  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+  return iOS && !standalone;
+}
+
 /**
- * WhatsApp que recebe os agendamentos deste barbeiro.
+ * Notificação de agendamento no próprio navegador do barbeiro.
  *
- * Fica no perfil dele porque o número é dele: quem troca de celular é o
- * barbeiro, não o proprietário.
+ * Fica no perfil dele porque a inscrição é do aparelho dele: só quem está
+ * com o app aberto ali consegue ligar o próprio aviso.
  */
-function BarberNotifyCard({ barber, whatsappReady, run }: { barber: Barber; whatsappReady: boolean; run: (action: () => Promise<unknown>, successMessage?: string) => Promise<boolean> }) {
-  const [phone, setPhone] = useState(barber.notifyPhone);
-  const mudou = phone.trim() !== barber.notifyPhone;
+function BarberNotifyCard({ barber, pushReady, vapidPublicKey, run }: { barber: Barber; pushReady: boolean; vapidPublicKey: string; run: (action: () => Promise<unknown>, successMessage?: string) => Promise<boolean> }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  // O servidor só sabe que ALGUM aparelho está inscrito, não que é ESTE.
+  // Sem checar a inscrição local de verdade, o barbeiro que trocou de
+  // celular veria "ativado" e nunca saberia por que o aviso não chega.
+  const supported = typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window;
+  // Sem suporte, não há o que checar — já nasce "não ativo" em vez de ficar
+  // pendurado em "verificando".
+  const [localActive, setLocalActive] = useState<boolean | null>(supported ? null : false);
+  const needsHomeScreen = supported && isIosStandaloneRequired();
+
+  useEffect(() => {
+    if (!supported) return;
+
+    let cancelled = false;
+    (async () => {
+      const registration = await navigator.serviceWorker.getRegistration().catch(() => undefined);
+      const subscription = await registration?.pushManager.getSubscription().catch(() => undefined);
+      const localEndpoint = subscription?.endpoint;
+
+      let serverEndpoint = "";
+      try {
+        serverEndpoint = barber.pushSubscription ? (JSON.parse(barber.pushSubscription) as { endpoint?: string }).endpoint ?? "" : "";
+      } catch {
+        serverEndpoint = "";
+      }
+
+      if (!cancelled) setLocalActive(Boolean(localEndpoint) && localEndpoint === serverEndpoint);
+    })();
+
+    return () => { cancelled = true; };
+  }, [supported, barber.pushSubscription]);
+
+  async function activate() {
+    setError("");
+    setBusy(true);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setError("Sem a permissão do navegador, os avisos não têm como chegar.");
+        return;
+      }
+
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: vapidKeyToBytes(vapidPublicKey) as unknown as BufferSource,
+      });
+
+      const json = subscription.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+      if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) {
+        throw new Error("Inscrição incompleta");
+      }
+
+      await run(
+        () => api.subscribePush(barber.id, { endpoint: json.endpoint!, keys: { p256dh: json.keys!.p256dh!, auth: json.keys!.auth! } }),
+        "Avisos ativados neste aparelho",
+      );
+    } catch {
+      setError("Não foi possível ativar os avisos neste navegador. Tente de novo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deactivate() {
+    setBusy(true);
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const subscription = await registration?.pushManager.getSubscription();
+      await subscription?.unsubscribe();
+      await run(() => api.unsubscribePush(barber.id), "Avisos desativados");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return <section className="photo-card">
-    <small>SEU WHATSAPP PARA AVISOS</small>
+    <small>AVISOS DE AGENDAMENTO</small>
     <div className="notify-card-body">
       <p>
-        Você recebe uma mensagem assim que um cliente marcar ou cancelar um horário
-        <b> com você</b>. Os agendamentos dos outros barbeiros não chegam aqui.
+        Ligado, seu celular recebe um aviso assim que um cliente marcar ou cancelar um
+        horário <b>com você</b>. Os agendamentos dos outros barbeiros não chegam aqui.
       </p>
 
-      {!whatsappReady && <p className="notify-card-warning">
-        O envio ainda não foi ligado pela barbearia. Pode deixar seu número salvo:
-        as mensagens começam a chegar assim que for ativado.
+      {!supported && <p className="notify-card-warning">
+        Este navegador não aceita notificação. Funciona no Chrome, no Edge e no Safari do
+        iPhone a partir do iOS 16.4.
       </p>}
 
-      <label htmlFor="barber-notify-phone">NÚMERO COM DDD</label>
-      <input
-        id="barber-notify-phone"
-        inputMode="tel"
-        value={phone}
-        onChange={event => setPhone(event.target.value)}
-        placeholder="(21) 99999-9999"
-      />
+      {supported && needsHomeScreen && <p className="notify-card-warning">
+        No iPhone, antes de ativar: toque em Compartilhar e depois em
+        &quot;Adicionar à Tela de Início&quot;. Abra o app por esse atalho e tente de novo.
+      </p>}
 
-      <div className="notify-card-actions">
-        <button disabled={!mudou} onClick={() => run(() => api.updateBarber(barber.id, { notifyPhone: phone.trim() }), phone.trim() ? "Número salvo" : "Avisos desligados")}>
-          {phone.trim() ? "SALVAR NÚMERO" : "PARAR DE RECEBER"}
-        </button>
-        {barber.notifyPhone && <span className="notify-card-status">Recebendo em {barber.notifyPhone}</span>}
-      </div>
+      {supported && !pushReady && <p className="notify-card-warning">
+        O envio ainda não foi ligado pela barbearia. Pode ativar mesmo assim: os avisos
+        começam a chegar assim que for configurado do outro lado.
+      </p>}
+
+      {error && <p className="photo-error" role="alert">{error}</p>}
+
+      {supported && !needsHomeScreen && localActive === null && <p className="notify-card-status">Verificando este aparelho…</p>}
+
+      {supported && !needsHomeScreen && localActive === true && <div className="notify-card-actions">
+        <button className="ghost" disabled={busy} onClick={deactivate}>{busy ? "AGUARDE…" : "DESATIVAR AVISOS"}</button>
+        <span className="notify-card-status">Ativado neste aparelho</span>
+      </div>}
+
+      {supported && !needsHomeScreen && localActive === false && <div className="notify-card-actions">
+        <button disabled={busy} onClick={activate}>{busy ? "AGUARDE…" : "ATIVAR AVISOS NESTE APARELHO"}</button>
+      </div>}
     </div>
   </section>;
 }
 
-function ProfileScreen({ session, barber, whatsappReady, run, logout }: { session: Session; barber: Barber | null; whatsappReady: boolean; run: (action: () => Promise<unknown>, successMessage?: string) => Promise<boolean>; logout: () => void }) {
+function ProfileScreen({ session, barber, pushReady, vapidPublicKey, run, logout }: { session: Session; barber: Barber | null; pushReady: boolean; vapidPublicKey: string; run: (action: () => Promise<unknown>, successMessage?: string) => Promise<boolean>; logout: () => void }) {
   const initials = session.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
 
   return <div className="dashboard-page">
@@ -1326,7 +1428,7 @@ function ProfileScreen({ session, barber, whatsappReady, run, logout }: { sessio
       {session.role === "client" && <span>{session.phone}</span>}
     </div>
     {barber && <BarberPhotoCard barber={barber} run={run} />}
-    {barber && <BarberNotifyCard barber={barber} whatsappReady={whatsappReady} run={run} />}
+    {barber && vapidPublicKey && <BarberNotifyCard barber={barber} pushReady={pushReady} vapidPublicKey={vapidPublicKey} run={run} />}
     <button className="logout-button" onClick={logout}>SAIR DESTE ACESSO <Icon name="arrow-right" /></button>
   </div>;
 }

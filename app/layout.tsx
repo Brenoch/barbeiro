@@ -24,6 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
+    // No iPhone, a notificação push só funciona depois de "Adicionar à Tela
+    // de Início" — o manifest é o que torna esse atalho possível.
+    manifest: "/manifest.json",
     icons: { icon: "/favicon.ico", shortcut: "/favicon.ico", apple: "/bart-logo.jpg" },
     openGraph: { title, description, images: [{ url: image, width: 1672, height: 941 }], type: "website" },
     twitter: { card: "summary_large_image", title, description, images: [image] },

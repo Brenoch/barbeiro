@@ -401,6 +401,7 @@ button { cursor: pointer; }
 .notify-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .notify-card-actions button { padding: 11px 14px; border: 0; background: var(--ink); color: white; font-size: 9px; font-weight: 900; letter-spacing: .06em; }
 .notify-card-actions button:disabled { opacity: .4; cursor: not-allowed; }
+.notify-card-actions button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .notify-card-status { font-size: 9px; color: var(--muted); }
 
 @media (min-width: 560px) {

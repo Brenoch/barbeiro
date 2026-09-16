@@ -3,12 +3,11 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { barbers, notifications, services } from "@/db/schema";
 import { randomId } from "./password";
-import { readWhatsAppConfig, sendTemplate, type TemplateName } from "./whatsapp";
+import { readVapidConfig, sendPush, type PushSubscription } from "./webpush";
 
 type AppointmentLike = {
   id: string;
   client: string;
-  phone: string;
   serviceId: string;
   barberId: string;
   date: string;
@@ -21,75 +20,75 @@ function shortDate(value: string) {
   return month && day ? `${day}/${month}` : value;
 }
 
-/** "(21) 99999-9999" a partir dos dígitos guardados. */
-function displayPhone(value: string) {
-  const digits = value.replace(/\D/g, "");
-  if (digits.length === 11) return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-  if (digits.length === 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
-  return value || "não informado";
+function parseSubscription(raw: string): PushSubscription | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<PushSubscription>;
+    if (!parsed.endpoint || !parsed.keys?.p256dh || !parsed.keys?.auth) return null;
+    return parsed as PushSubscription;
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Monta e envia o aviso de um agendamento.
+ * Monta e envia o aviso de um agendamento pro barbeiro do horário.
  *
  * Nunca lança: qualquer falha vira uma linha na tabela `notifications`. Quem
- * chama dispara sem `await` bloqueante e segue — o agendamento já está salvo.
+ * chama aguarda esta função — em Workers, uma promessa solta some junto com
+ * a resposta, então o envio precisa terminar antes do handler devolver.
  */
 export async function notifyAppointment(appointment: AppointmentLike, kind: "created" | "cancelled") {
-  const config = readWhatsAppConfig(env as unknown as Record<string, string | undefined>);
+  const config = readVapidConfig(env as unknown as Record<string, string | undefined>);
   if (!config) return;
 
   const db = getDb();
 
   const [barber] = await db.select().from(barbers).where(eq(barbers.id, appointment.barberId)).limit(1);
+  const subscription = barber ? parseSubscription(barber.pushSubscription) : null;
+  if (!subscription) return;
+
   const [service] = await db.select().from(services).where(eq(services.id, appointment.serviceId)).limit(1);
+  const when = `${shortDate(appointment.date)} às ${appointment.time}`;
 
-  // Quem recebe é o barbeiro do horário, no número que ele cadastrou.
-  const to = barber?.notifyPhone;
-  if (!to) return;
-
-  const template: TemplateName = kind === "created" ? "novo_agendamento" : "agendamento_cancelado";
-
-  const parameters =
+  const payload =
     kind === "created"
-      ? [
-          appointment.client,
-          service?.name ?? "Serviço",
-          `${shortDate(appointment.date)} às ${appointment.time}`,
-          barber?.name ?? "Equipe",
-          displayPhone(appointment.phone),
-        ]
-      : [
-          appointment.client,
-          service?.name ?? "Serviço",
-          `${shortDate(appointment.date)} às ${appointment.time}`,
-          barber?.name ?? "Equipe",
-        ];
+      ? {
+          title: "Novo agendamento",
+          body: `${appointment.client} — ${service?.name ?? "Atendimento"}, ${when}`,
+          url: "/barbeiro",
+        }
+      : {
+          title: "Agendamento cancelado",
+          body: `${appointment.client} — ${service?.name ?? "Atendimento"}, ${when}`,
+          url: "/barbeiro",
+        };
 
-  const result = await sendTemplate(config, to, template, parameters);
+  const result = await sendPush(config, subscription, payload);
+
+  // Inscrição morta: apaga, senão toda notificação futura falha do mesmo jeito.
+  if (!result.ok && result.gone) {
+    await db.update(barbers).set({ pushSubscription: "" }).where(eq(barbers.id, appointment.barberId));
+  }
 
   await db.insert(notifications).values({
     id: randomId("ntf"),
     appointmentId: appointment.id,
     kind,
-    toPhone: to,
+    barberId: appointment.barberId,
     status: result.ok ? "sent" : "failed",
     error: result.ok ? "" : result.error,
   });
 }
 
 /**
- * Envia o aviso sem nunca deixar o erro subir.
- *
- * Precisa ser aguardado: no runtime dos Workers, uma promessa solta é
- * cancelada assim que a resposta é devolvida — o envio e o registro morreriam
- * junto com a requisição. O `sendTemplate` tem timeout próprio, então o pior
- * caso é o agendamento demorar alguns segundos a mais, nunca falhar.
+ * Envia sem nunca deixar o erro subir. O aviso é acessório — o agendamento
+ * já está salvo e vale mais que a notificação chegar.
  */
 export async function notifySafely(appointment: AppointmentLike, kind: "created" | "cancelled") {
   try {
     await notifyAppointment(appointment, kind);
   } catch {
-    // Aviso é acessório: o agendamento já está salvo e vale mais.
+    // intencionalmente vazio
   }
 }

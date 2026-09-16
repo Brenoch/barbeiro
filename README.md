@@ -14,7 +14,7 @@ agenda do barbeiro em qualquer aparelho.
 - fluxo de agendamento por serviço, barbeiro, data e horário;
 - área do cliente com próximos horários;
 - agenda individual dos barbeiros, com bloqueio de horário por período;
-- aviso no WhatsApp da equipe a cada agendamento e cancelamento;
+- aviso de agendamento e cancelamento direto no navegador do barbeiro;
 - foto do barbeiro, enviada por ele e exibida na tela de Equipe;
 - painel do proprietário com faturamento, ocupação e desempenho da equipe;
 - envio do horário para o calendário do celular, com lembrete 1 hora antes;
@@ -130,40 +130,55 @@ combo de 1 hora às 13h30 não passa se o bloqueio começa às 14h.
 Os períodos bloqueados do dia aparecem listados abaixo do formulário, e cada um
 pode ser liberado com um toque.
 
-## Avisos no WhatsApp
+## Avisos de agendamento
 
 A cada agendamento — e a cada cancelamento — o barbeiro do horário recebe uma
-mensagem no WhatsApp. O proprietário pode receber os avisos de toda a equipe
-ligando a opção em **Gestão › Avisos de agendamento**.
+notificação no próprio navegador, mesmo com o app fechado. É Web Push (o
+mesmo mecanismo por trás das notificações de sites), sem WhatsApp, sem Meta,
+sem custo por mensagem.
 
-Os números ficam no cadastro: o de cada barbeiro em **Gestão › Barbeiros ›
-Editar**, o do proprietário na própria seção de avisos. O telefone da equipe
-nunca sai para o cliente — o servidor limpa o campo antes de responder.
+Quem liga o próprio aviso é o barbeiro, em **Perfil › Avisos de agendamento**
+— a inscrição pertence ao aparelho dele, o proprietário não configura isso
+por fora. Cada barbeiro só recebe os agendamentos que são dele.
+
+No iPhone, a notificação só chega depois que o site for "Adicionado à Tela de
+Início" (Safari → Compartilhar → Adicionar à Tela de Início), por exigência
+do próprio iOS — no Android funciona direto do navegador.
 
 ### Configuração
 
-O envio usa a API oficial da Meta (WhatsApp Cloud API) e fica desligado
-enquanto as credenciais não existirem — o sistema funciona normalmente sem
-elas, apenas sem mandar aviso.
+O envio usa o protocolo Web Push (RFC 8291) direto, sem biblioteca externa, e
+fica desligado enquanto as chaves VAPID não existirem — o sistema funciona
+normalmente sem elas, só não manda aviso.
 
 ```bash
-npx wrangler secret put WHATSAPP_TOKEN
-npx wrangler secret put WHATSAPP_PHONE_ID
+node -e "
+const { webcrypto } = require('crypto');
+(async () => {
+  const pair = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign','verify']);
+  const priv = await webcrypto.subtle.exportKey('jwk', pair.privateKey);
+  const pub = await webcrypto.subtle.exportKey('raw', pair.publicKey);
+  const b64url = buf => Buffer.from(buf).toString('base64url');
+  console.log('VAPID_PUBLIC_KEY=' + b64url(pub));
+  console.log('VAPID_PRIVATE_KEY=' + JSON.stringify(priv));
+})();
+"
+npx wrangler secret put VAPID_PUBLIC_KEY
+npx wrangler secret put VAPID_PRIVATE_KEY
+npx wrangler secret put VAPID_SUBJECT   # ex.: mailto:contato@bartdocorte.com.br
 ```
 
-Para desenvolvimento local, os mesmos nomes vão em `.dev.vars`, que não é
-versionado. A versão da Graph API pode ser trocada com `WHATSAPP_API_VERSION`.
-
-São necessários dois modelos aprovados na Meta, categoria **Utilidade**, em
-português: `novo_agendamento` (5 variáveis) e `agendamento_cancelado`
-(4 variáveis).
+Para desenvolvimento local, os mesmos três nomes vão em `.dev.vars`, que não
+é versionado.
 
 ### Quando falha
 
 O envio é aguardado, com timeout de 5 segundos, e o erro nunca sobe: o
 agendamento é salvo primeiro e a falha vira uma linha na tabela
-`notifications`, com o motivo devolvido pela Meta. É o que responde
-"mandou ou não mandou?" quando a barbearia disser que não recebeu.
+`notifications`, visível em **Acessos › Avisos enviados**. Se o navegador
+responder que a inscrição não existe mais (o barbeiro desinstalou, limpou os
+dados do site), ela é apagada sozinha — sem isso, todo agendamento seguinte
+tentaria enviar para um destino morto.
 
 ## Build
 

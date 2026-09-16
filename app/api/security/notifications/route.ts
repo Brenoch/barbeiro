@@ -4,7 +4,8 @@ import { appointments, barbers, notifications } from "@/db/schema";
 import { requireRole } from "@/server/session";
 
 /**
- * Últimos avisos de WhatsApp, com sucesso ou falha.
+ * Últimos avisos de agendamento enviados como notificação, com sucesso ou
+ * falha.
  *
  * Sem essa rota, "mandou ou não mandou?" só tinha resposta olhando o banco
  * direto — o proprietário não tinha como saber pelo próprio app.
@@ -29,19 +30,15 @@ export async function GET(request: Request) {
   const barberRows = await db.select().from(barbers);
   const barberById = new Map(barberRows.map(item => [item.id, item.name]));
 
-  const items = rows.map(row => {
-    const appointment = appointmentById.get(row.appointmentId);
-    return {
-      id: row.id,
-      kind: row.kind,
-      status: row.status,
-      error: row.error,
-      toPhone: row.toPhone,
-      createdAt: row.createdAt,
-      client: appointment?.client ?? "",
-      barberName: appointment ? (barberById.get(appointment.barberId) ?? "") : "",
-    };
-  });
+  const items = rows.map(row => ({
+    id: row.id,
+    kind: row.kind,
+    status: row.status,
+    error: row.error,
+    createdAt: row.createdAt,
+    client: appointmentById.get(row.appointmentId)?.client ?? "",
+    barberName: barberById.get(row.barberId) ?? "",
+  }));
 
   return Response.json({
     notifications: items,

@@ -29,6 +29,20 @@
       "when": 1788932435307,
       "tag": "0003_cuddly_red_ghost",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1789599315508,
+      "tag": "0004_organic_the_anarchist",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1789599363843,
+      "tag": "0005_third_malice",
+      "breakpoints": true
     }
   ]
 }

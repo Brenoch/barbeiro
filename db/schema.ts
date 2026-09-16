@@ -23,8 +23,11 @@ export const barbers = sqliteTable("barbers", {
   specialty: text("specialty").notNull().default(""),
   /** Foto do barbeiro como data URI. Poucos registros, então cabe no D1. */
   photo: text("photo").notNull().default(""),
-  /** WhatsApp que recebe os avisos dos agendamentos deste barbeiro. */
-  notifyPhone: text("notify_phone").notNull().default(""),
+  /**
+   * Inscrição de push do navegador (endpoint + chaves), como JSON. Vazio
+   * quando o barbeiro nunca ativou os avisos ou desativou depois.
+   */
+  pushSubscription: text("push_subscription").notNull().default(""),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
 });
 
@@ -139,7 +142,7 @@ export const availability = sqliteTable(
 
 
 /**
- * Registro dos avisos enviados por WhatsApp.
+ * Registro dos avisos de agendamento enviados como notificação push.
  *
  * Existe para responder "mandou ou não mandou?" quando a barbearia disser que
  * não recebeu. Sem isso, uma falha de envio some sem deixar rastro.
@@ -151,7 +154,8 @@ export const notifications = sqliteTable(
     appointmentId: text("appointment_id").notNull(),
     /** "created" para novo agendamento, "cancelled" para cancelamento. */
     kind: text("kind").notNull(),
-    toPhone: text("to_phone").notNull(),
+    /** Qual barbeiro deveria receber o aviso. */
+    barberId: text("barber_id").notNull().default(""),
     /** "sent" ou "failed". */
     status: text("status").notNull(),
     error: text("error").notNull().default(""),

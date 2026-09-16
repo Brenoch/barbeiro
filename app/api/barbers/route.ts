@@ -61,7 +61,7 @@ export async function PATCH(request: Request) {
     active?: boolean;
     name?: string;
     specialty?: string;
-    notifyPhone?: string;
+    pushSubscription?: { endpoint: string; keys: { p256dh: string; auth: string } } | null;
     photo?: string;
   };
 
@@ -92,8 +92,20 @@ export async function PATCH(request: Request) {
     changes.specialty = payload.specialty.trim().slice(0, 60);
   }
 
-  if (typeof payload.notifyPhone === "string") {
-    changes.notifyPhone = payload.notifyPhone.trim().slice(0, 30);
+  // O barbeiro liga/desliga a própria notificação; o proprietário não mexe
+  // na inscrição de ninguém — é o navegador de cada um, não dá para copiar.
+  if ("pushSubscription" in payload) {
+    if (session.role !== "barber") return forbidden("Só o próprio barbeiro ativa os avisos dele.");
+
+    if (payload.pushSubscription === null) {
+      changes.pushSubscription = "";
+    } else {
+      const subscription = payload.pushSubscription;
+      if (!subscription?.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) {
+        return Response.json({ error: "Inscrição de notificação inválida." }, { status: 400 });
+      }
+      changes.pushSubscription = JSON.stringify(subscription);
+    }
   }
 
   // Ativar, desativar e renomear continuam sendo decisão do proprietário.

@@ -1,0 +1,13 @@
+{
+  "name": "Bart do Corte",
+  "short_name": "Bart do Corte",
+  "description": "Agenda da Bart do Corte, com avisos de novo agendamento.",
+  "start_url": "/barbeiro",
+  "display": "standalone",
+  "background_color": "#10100f",
+  "theme_color": "#10100f",
+  "icons": [
+    { "src": "/bart-logo.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" },
+    { "src": "/bart-logo.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "maskable" }
+  ]
+}

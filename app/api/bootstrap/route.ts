@@ -9,7 +9,7 @@ import {
 } from "@/db/schema";
 import { env } from "cloudflare:workers";
 import { finalizeStartedAppointments } from "@/server/automation";
-import { readWhatsAppConfig } from "@/server/whatsapp";
+import { readVapidConfig, vapidPublicKey } from "@/server/webpush";
 import { getSession, touchSession } from "@/server/session";
 import { BLOCK_SLOT_MINUTES, dateISO, ensureSeed, getSettings } from "@/server/store";
 
@@ -30,8 +30,7 @@ export async function GET(request: Request) {
   if (session) await touchSession(session.id);
 
   const settings = await getSettings();
-  // A tela avisa quando as credenciais da Meta ainda não foram configuradas.
-  const whatsappReady = Boolean(readWhatsAppConfig(env as unknown as Record<string, string | undefined>));
+  const vapidConfig = readVapidConfig(env as unknown as Record<string, string | undefined>);
   const serviceRows = await db.select().from(services);
   const barberRows = await db.select().from(barbers);
   const availabilityRows = await db.select().from(availability);
@@ -41,10 +40,10 @@ export async function GET(request: Request) {
     neighborhood: settings?.neighborhood ?? "Campo Grande · RJ",
   };
 
-  // O telefone de aviso é dado interno da equipe: nunca sai para o cliente.
+  // A inscrição de push é dado interno da equipe: nunca sai para o cliente.
   const publicBarbers = barberRows
     .filter(row => row.active)
-    .map(row => ({ ...row, notifyPhone: "" }));
+    .map(row => ({ ...row, pushSubscription: "" }));
 
   /**
    * Horários já tomados, para o cliente não escolher um que vai ser recusado
@@ -113,13 +112,14 @@ export async function GET(request: Request) {
       shop,
       services: serviceRows,
       barbers: barberRows.map(row =>
-        row.id === barberId ? row : { ...row, notifyPhone: "" },
+        row.id === barberId ? row : { ...row, pushSubscription: "" },
       ),
       availability: availabilityRows.filter(row => row.barberId === barberId),
       appointments: own,
       blocks: ownBlocks,
       busySlots,
-      whatsappReady,
+      pushReady: Boolean(vapidConfig),
+      vapidPublicKey: vapidConfig ? vapidPublicKey(vapidConfig) : "",
     });
   }
 
@@ -128,7 +128,7 @@ export async function GET(request: Request) {
     services: serviceRows,
     barbers: barberRows,
     availability: availabilityRows,
-    whatsappReady,
+    pushReady: Boolean(vapidConfig),
     busySlots,
     appointments: await db.select().from(appointments),
     blocks: await db.select().from(blocks),
