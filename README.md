@@ -145,6 +145,40 @@ sinalizar a ficha da barbearia, então vem desligada.
 npm run build
 ```
 
+## Publicar na Cloudflare
+
+Só na primeira vez:
+
+```bash
+npx wrangler login
+npx wrangler d1 create bart-do-corte
+```
+
+O segundo comando devolve o `database_id` do banco de produção. Guarde-o.
+
+Aplique as migrações no banco de verdade:
+
+```bash
+npx wrangler d1 migrations apply bart-do-corte --config wrangler.d1.jsonc --remote
+```
+
+Antes disso, troque o `database_id` e o `database_name` em
+`wrangler.d1.jsonc` pelos do banco que você criou — esse arquivo serve só
+para o comando de migração.
+
+A cada publicação:
+
+```bash
+D1_DATABASE_ID=<id> D1_DATABASE_NAME=bart-do-corte npm run build
+npm run deploy
+```
+
+O build grava o nome do Worker e o banco em `dist/server/wrangler.json`.
+Sem as variáveis, o build usa o banco local de desenvolvimento e **não
+serve para produção**.
+
+Publicado, abra `/barbearia` uma vez para criar o acesso do proprietário.
+
 ### Build estático para HostGator
 
 A versão estática existe apenas como vitrine: sem servidor, ela não tem

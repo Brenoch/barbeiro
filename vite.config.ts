@@ -8,18 +8,28 @@ const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
 
 const { d1, r2 } = hostingConfig;
 
+// Nome do Worker, que vira o subdomínio em workers.dev.
+const WORKER_NAME = process.env.WORKER_NAME ?? "bart-do-corte";
+
+// Banco D1 de produção. Em desenvolvimento o Miniflare usa o id de exemplo e
+// cria um banco local; no deploy é preciso apontar para o banco de verdade:
+//   D1_DATABASE_ID=<id> D1_DATABASE_NAME=<nome> npm run build
+const DATABASE_ID = process.env.D1_DATABASE_ID ?? SITE_CREATOR_PLACEHOLDER_DATABASE_ID;
+const DATABASE_NAME = process.env.D1_DATABASE_NAME ?? "site-creator-d1";
+
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 
 const localBindingConfig = {
+  name: WORKER_NAME,
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
     ? [
         {
           binding: d1,
-          database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          database_name: DATABASE_NAME,
+          database_id: DATABASE_ID,
         },
       ]
     : [],
