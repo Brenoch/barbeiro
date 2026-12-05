@@ -318,6 +318,136 @@ button { cursor: pointer; }
 .profile-card > span { display: block; margin-top: 7px; color: var(--gold); font-size: 10px; }
 .logout-button { width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 0 14px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font-size: 9px; font-weight: 900; }
 
+/* Estado de carregamento inicial, enquanto o servidor responde. */
+.boot-state { min-height: 60vh; display: grid; place-items: center; align-content: center; gap: 14px; color: var(--muted); }
+.boot-state p { margin: 0; font-size: 10px; letter-spacing: .14em; font-weight: 800; text-transform: uppercase; }
+.boot-spinner { width: 26px; height: 26px; border: 2px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: boot-spin .8s linear infinite; }
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+
+/* Acesso. */
+.access-submit:disabled { opacity: .55; cursor: progress; }
+
+/* Confirmação do agendamento, com envio para o calendário do celular. */
+.booking-done { display: grid; gap: 15px; justify-items: start; }
+.done-badge { width: 46px; height: 46px; display: grid; place-items: center; background: var(--gold); color: var(--ink); }
+.done-badge .icon { width: 25px; height: 25px; }
+.booking-done h2 { margin: 0; }
+.calendar-button { width: 100%; display: grid; grid-template-columns: 42px 1fr 20px; gap: 13px; align-items: center; padding: 15px; border: 0; border-top: 3px solid var(--gold); background: var(--ink); color: white; text-align: left; }
+.calendar-button > span { width: 42px; height: 42px; display: grid; place-items: center; background: #272620; color: var(--gold); }
+.calendar-button > span .icon { width: 21px; height: 21px; }
+.calendar-button div { display: grid; gap: 3px; }
+.calendar-button b { font-size: 13px; }
+.calendar-button small { font-size: 10px; color: #aaa69b; }
+.calendar-button > i { color: var(--gold); }
+.calendar-button > i .icon { width: 19px; height: 19px; }
+.confirm-button.ghost { background: transparent; border: 1px solid var(--ink); color: var(--ink); }
+
+/* Convite de avaliação no início do cliente. */
+.review-invite { margin: 16px 16px 0; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 3px solid var(--gold); background: var(--ink); color: white; }
+.review-invite div { display: grid; gap: 4px; }
+.review-invite small { color: var(--gold); font-size: 8px; letter-spacing: .16em; font-weight: 900; }
+.review-invite strong { font-size: 14px; line-height: 1.3; }
+.review-invite p { margin: 0; font-size: 10px; color: #aaa69b; }
+.review-invite button { display: inline-flex; align-items: center; gap: 7px; padding: 11px 13px; border: 0; background: var(--gold); color: var(--ink); font-size: 9px; font-weight: 900; white-space: nowrap; }
+.review-invite button .icon { width: 14px; height: 14px; }
+
+/* Tela de avaliação. */
+.rating-picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 6px 0 8px; }
+.rating-picker button { min-height: 52px; display: grid; place-items: center; border: 1px solid var(--line); background: white; color: var(--ink); font-family: "Barlow Condensed", sans-serif; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; transition: background .15s, border-color .15s, color .15s; }
+.rating-picker button:hover { border-color: var(--gold); }
+.rating-picker button.on { background: var(--ink); border-color: var(--ink); color: var(--gold); }
+.rating-legend { display: flex; justify-content: space-between; margin-bottom: 22px; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.review-comment { display: grid; gap: 7px; margin-bottom: 18px; }
+.review-comment label { display: grid; gap: 7px; font-size: 8px; letter-spacing: .16em; font-weight: 900; color: var(--muted); }
+.review-comment textarea { width: 100%; padding: 11px; border: 1px solid var(--line); background: white; font: inherit; font-size: 12px; resize: vertical; }
+.review-comment p { margin: 0; font-size: 9px; color: var(--muted); }
+.review-page .access-submit { width: 100%; }
+.google-cta { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; margin-bottom: 14px; padding: 17px; border-top: 3px solid var(--gold); background: var(--ink); color: white; text-decoration: none; }
+.google-cta b { grid-column: 1; grid-row: 1; font-size: 15px; }
+.google-cta span { grid-column: 1; grid-row: 2; font-size: 10px; color: #aaa69b; }
+.google-cta .icon { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 22px; height: 22px; color: var(--gold); }
+.google-cta.quiet { border-top-color: var(--line); background: white; color: var(--ink); }
+.google-cta.quiet span { color: var(--muted); }
+.google-cta.quiet .icon { color: var(--muted); }
+
+/* Estrelas e nota média. */
+.score-bar { display: block; width: 100%; min-width: 92px; height: 6px; background: rgba(120,115,105,.28); overflow: hidden; }
+.score-bar i { display: block; height: 100%; background: var(--gold); }
+.score-bar.quiet i { background: var(--muted); }
+.rating-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 26px; padding: 16px; background: white; border: 1px solid var(--line); }
+.rating-card div { display: grid; gap: 3px; }
+.rating-card small { color: var(--gold); font-size: 8px; letter-spacing: .16em; font-weight: 900; }
+.rating-card strong { font-size: 26px; font-family: "Barlow Condensed", sans-serif; }
+.rating-card strong span { font-size: 13px; color: var(--muted); }
+.rating-card p { margin: 0; font-size: 10px; color: var(--muted); }
+
+/* Painel de avaliações da gestão. */
+.review-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.review-summary article { display: grid; gap: 5px; padding: 14px; background: white; border: 1px solid var(--line); }
+.review-summary small { color: var(--gold); font-size: 8px; letter-spacing: .14em; font-weight: 900; }
+.review-summary strong { font-size: 24px; font-family: "Barlow Condensed", sans-serif; }
+.review-summary p { margin: 0; font-size: 9px; color: var(--muted); }
+.review-by-barber { display: grid; gap: 6px; margin-bottom: 18px; }
+.review-by-barber article { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: white; border: 1px solid var(--line); }
+.review-by-barber div { display: grid; gap: 3px; }
+.review-by-barber b { font-size: 12px; }
+.review-by-barber span { font-size: 9px; color: var(--muted); }
+.review-by-barber-score { display: flex; align-items: center; gap: 8px; }
+.review-by-barber-score strong { font-size: 19px; font-family: "Barlow Condensed", sans-serif; }
+.google-setup { display: grid; gap: 9px; margin-bottom: 22px; padding: 16px; background: var(--ink); color: white; }
+.google-setup small { color: var(--gold); font-size: 8px; letter-spacing: .15em; font-weight: 900; }
+.google-setup p { margin: 0; font-size: 10px; line-height: 1.5; color: #aaa69b; }
+.google-setup input { width: 100%; padding: 11px; border: 1px solid #454239; background: #272620; color: white; font-size: 11px; }
+.google-setup > button { border: 0; background: var(--gold); color: var(--ink); padding: 11px; font-size: 9px; font-weight: 900; }
+.review-mode { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding-top: 4px; border-top: 1px solid #38362f; margin-top: 3px; }
+.review-mode input { width: 19px; height: 19px; margin-top: 12px; accent-color: var(--gold); }
+.review-mode label { display: grid; gap: 4px; padding-top: 11px; cursor: pointer; }
+.review-mode b { font-size: 11px; }
+.review-mode small { color: #aaa69b; font-size: 9px; line-height: 1.5; letter-spacing: 0; font-weight: 400; text-transform: none; }
+.complaint-list { display: grid; gap: 7px; margin-bottom: 22px; }
+.complaint-list article { display: grid; gap: 8px; padding: 14px; background: white; border: 1px solid var(--line); border-top: 3px solid var(--danger); }
+.complaint-list header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.complaint-list b { font-size: 12px; }
+.complaint-list span { font-size: 9px; color: var(--muted); }
+.complaint-list p { margin: 0; font-size: 11px; line-height: 1.5; }
+.complaint-list button { justify-self: start; padding: 8px 11px; border: 1px solid var(--ink); background: transparent; font-size: 9px; font-weight: 900; }
+.danger-zone { display: grid; gap: 8px; padding: 15px; border: 1px dashed var(--line); background: #e9e3d8; }
+.danger-zone small { color: var(--muted); font-size: 8px; letter-spacing: .15em; font-weight: 900; }
+.danger-zone p { margin: 0; font-size: 10px; line-height: 1.5; color: var(--muted); }
+.danger-zone button { justify-self: start; padding: 9px 12px; border: 1px solid var(--danger); background: transparent; color: var(--danger); font-size: 9px; font-weight: 900; }
+
+/* Tela de acessos. */
+.secret-card { display: grid; gap: 7px; margin-bottom: 20px; padding: 17px; border-top: 3px solid var(--gold); background: var(--ink); color: white; }
+.secret-card small { color: var(--gold); font-size: 8px; letter-spacing: .15em; font-weight: 900; }
+.secret-card strong { font-size: 27px; letter-spacing: .2em; font-family: "Barlow Condensed", sans-serif; }
+.secret-card p { margin: 0; font-size: 10px; line-height: 1.5; color: #aaa69b; }
+.secret-card button { justify-self: start; padding: 9px 13px; border: 0; background: var(--gold); color: var(--ink); font-size: 9px; font-weight: 900; }
+.account-list { display: grid; gap: 7px; margin-bottom: 18px; }
+.account-list article { display: grid; gap: 9px; padding: 14px; background: white; border: 1px solid var(--line); }
+.account-list article.inactive { opacity: .6; }
+.account-heading { display: grid; grid-template-columns: 38px 1fr auto; gap: 11px; align-items: center; }
+.account-heading > span { width: 38px; height: 38px; display: grid; place-items: center; background: var(--ink); color: var(--gold); font-size: 14px; font-weight: 800; }
+.account-heading div { display: grid; gap: 2px; }
+.account-heading b { font-size: 13px; }
+.account-heading small { font-size: 9px; color: var(--muted); }
+.account-heading em { font-style: normal; font-size: 8px; font-weight: 900; letter-spacing: .12em; }
+.account-heading em.on { color: #3f7d4f; }
+.account-heading em.off { color: var(--danger); }
+.account-meta { margin: 0; font-size: 9px; color: var(--muted); }
+.account-meta b { color: var(--gold); }
+.account-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.account-actions button { padding: 8px 11px; border: 1px solid var(--ink); background: var(--ink); color: white; font-size: 9px; font-weight: 900; }
+.account-actions button.ghost { background: transparent; color: var(--ink); }
+.device-list { display: grid; gap: 7px; }
+.device-list article { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; background: white; border: 1px solid var(--line); }
+.device-list div { display: grid; gap: 2px; }
+.device-list b { font-size: 12px; }
+.device-list small { font-size: 9px; color: var(--muted); }
+.device-list em { font-style: normal; font-size: 8px; font-weight: 900; letter-spacing: .12em; color: var(--gold); }
+.device-list button.ghost { padding: 8px 11px; border: 1px solid var(--ink); background: transparent; font-size: 9px; font-weight: 900; }
+.add-form select { width: 100%; padding: 10px; border: 1px solid #454239; background: #272620; color: white; font-size: 11px; }
+.add-form button:disabled { opacity: .5; cursor: not-allowed; }
+
 @media (min-width: 560px) {
   .role-button span { display: block; }
   .section-block, .lookbook-section, .map-section, .dashboard-page { padding-inline: 24px; }
@@ -451,3 +581,56 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .back-link .icon, .barber-choices button strong .icon, .confirm-button .icon { width: 16px; height: 16px; }
 .toast { display: inline-flex; align-items: center; gap: 7px; border-left: 0; }
 .toast .icon { color: var(--gold); width: 15px; height: 15px; }
+
+@media (min-width: 900px) {
+  .review-summary { grid-template-columns: repeat(4, 1fr); }
+  .review-invite { margin-inline: 56px; }
+  .rating-picker button { width: 62px; height: 62px; }
+}
+
+.device-note { margin: 12px 0 0; font-size: 10px; line-height: 1.6; color: var(--muted); }
+
+/* Prova social na landing page: nota real e elogios de quem já foi atendido. */
+.reputation-section { padding: 30px 16px; background: var(--ink); color: white; }
+.reputation-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+.reputation-score { display: flex; align-items: center; gap: 14px; }
+.reputation-score strong { font-family: "Barlow Condensed", sans-serif; font-size: 58px; line-height: .82; color: var(--gold); font-variant-numeric: tabular-nums; }
+.reputation-score > div { display: grid; gap: 6px; }
+.reputation-score small { font-size: 10px; color: #aaa69b; }
+.reputation-head > button { display: inline-flex; align-items: center; gap: 9px; padding: 13px 15px; border: 0; background: var(--gold); color: var(--ink); font-size: 9px; font-weight: 900; letter-spacing: .06em; white-space: nowrap; }
+.reputation-head > button .icon { width: 15px; height: 15px; }
+.testimonial-row { display: flex; gap: 11px; overflow-x: auto; overscroll-behavior-x: contain; padding: 0 16px 8px; margin: 0 -16px; scroll-padding-inline: 16px; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--gold) transparent; }
+.testimonial-row::-webkit-scrollbar { height: 5px; }
+.testimonial-row::-webkit-scrollbar-thumb { background: var(--gold); }
+.testimonial-row article { flex: 0 0 min(76vw, 290px); display: grid; gap: 10px; align-content: start; padding: 17px; background: #1c1b17; border-top: 3px solid var(--gold); scroll-snap-align: start; }
+.testimonial-row p { margin: 0; font-size: 13px; line-height: 1.55; }
+.testimonial-row footer { display: grid; gap: 2px; padding-top: 3px; }
+.testimonial-row footer b { font-size: 11px; }
+.testimonial-row footer span { font-size: 9px; color: #8d8981; }
+
+/* Nota de 1 a 10 nos painéis e na vitrine. */
+.reputation-score strong em { font-style: normal; font-size: 20px; color: #8d8981; }
+.review-summary strong em, .review-by-barber-score strong em { font-style: normal; font-size: 13px; color: var(--muted); }
+.testimonial-score { font-family: "Barlow Condensed", sans-serif; font-size: 22px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.testimonial-score em { font-style: normal; font-size: 12px; color: #8d8981; }
+.rating-card .score-bar { max-width: 120px; }
+
+/* Foto do barbeiro: equipe, escolha no agendamento e perfil. */
+.barber-avatar.has-photo, .photo-preview.has-photo, .large-avatar.has-photo { padding: 0; overflow: hidden; background: var(--ink); }
+.barber-avatar.has-photo img, .photo-preview.has-photo img, .large-avatar.has-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.barber-choices button i { overflow: hidden; }
+.barber-choices button i img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.photo-card { display: grid; gap: 12px; margin-top: 16px; padding: 17px; background: white; border: 1px solid var(--line); }
+.photo-card > small { font-size: 8px; font-weight: 900; letter-spacing: .16em; color: var(--gold); }
+.photo-card-body { display: grid; grid-template-columns: 84px 1fr; gap: 15px; align-items: start; }
+.photo-preview { width: 84px; height: 84px; display: grid; place-items: center; background: var(--ink); color: var(--gold); font-family: "Barlow Condensed", sans-serif; font-size: 34px; }
+.photo-card-body > div { display: grid; gap: 11px; }
+.photo-card p { margin: 0; font-size: 11px; line-height: 1.55; color: var(--muted); }
+.photo-card p b { color: var(--ink); }
+.photo-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.photo-actions input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.photo-pick { padding: 10px 13px; background: var(--ink); color: white; font-size: 9px; font-weight: 900; letter-spacing: .06em; cursor: pointer; }
+.photo-pick:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.photo-remove { padding: 10px 13px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 9px; font-weight: 900; }
+.photo-error { color: var(--danger) !important; font-size: 10px; }
