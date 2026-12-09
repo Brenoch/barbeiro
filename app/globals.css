@@ -760,7 +760,7 @@ a { text-underline-offset: 4px; }
 /* Feito na Bart: fotos reais da casa, em faixa preta de ponta a ponta. */
 .made-here { margin-top: 10px; padding: 38px 0 40px; background: var(--ink); color: var(--card); border-block: 3px solid var(--ticket); }
 .made-here-head { padding: 0 16px 20px; display: grid; gap: 8px; }
-.made-here-head h2 { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(56px, 18vw, 104px); line-height: .82; text-transform: uppercase; color: var(--ticket); }
+.made-here-head h2 { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(52px, 16vw, 104px); line-height: .82; text-transform: uppercase; color: var(--ticket); }
 .made-here-head p { margin: 0; max-width: 34ch; font-size: 15px; line-height: 1.45; color: var(--muted-on-ink); }
 .made-here-cuts { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 14px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
 .made-here-cuts::-webkit-scrollbar { display: none; }
@@ -789,7 +789,7 @@ a { text-underline-offset: 4px; }
 @media (min-width: 900px) {
   .made-here { padding: 64px 0 60px; }
   .made-here-head { padding: 0 56px 28px; grid-template-columns: auto 1fr; align-items: end; gap: 32px; }
-  .made-here-head h2 { font-size: 128px; }
+  .made-here-head h2 { font-size: 104px; }
   .made-here-head p { font-size: 17px; padding-bottom: 12px; }
   .made-here-cuts { padding-inline: 56px; scroll-padding-inline: 56px; gap: 16px; }
   .made-here-cuts button { flex-basis: 260px; }

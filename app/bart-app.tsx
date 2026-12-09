@@ -813,8 +813,8 @@ function ClientHome({ data, session, openBooking, setScreen }: { data: StoreData
         <em>VER HORÁRIOS <Icon name="arrow-right" /></em>
       </button>)}</div>
     </section>}
-    <MadeHereSection openBooking={openBooking} />
     <LookbookSection services={data.services} openBooking={openBooking} />
+    <MadeHereSection openBooking={openBooking} />
     <section className="map-section" id="localizacao">
       <SectionTitle overline="ONDE ESTAMOS" title="Campo Grande · RJ" />
       <div className="map-frame">
@@ -874,7 +874,7 @@ const instagramUrl = "https://www.instagram.com/barbearia_bartdocorte/";
 function MadeHereSection({ openBooking }: { openBooking: (preset?: BookingPreset) => void }) {
   return <section className="made-here" aria-labelledby="made-here-title">
     <header className="made-here-head">
-      <h2 id="made-here-title">Feito na Bart</h2>
+      <h2 id="made-here-title">Feito na barbearia</h2>
       <p>Cortes de verdade, saídos da nossa cadeira. Gostou de algum? Toque e marque o seu.</p>
     </header>
     <div className="made-here-cuts">{instagramCuts.map((cut, index) => <button key={cut.image} onClick={() => openBooking()} aria-label={`Agendar um corte como ${cut.label}`}>
