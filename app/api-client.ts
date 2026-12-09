@@ -71,6 +71,25 @@ export type ApiShop = {
   neighborhood: string;
 };
 
+/** Cliente do plano mensal fixo, cadastrado na mão pela equipe. */
+export type ApiSubscriber = {
+  id: string;
+  name: string;
+  phone: string;
+  active: boolean;
+  lastBilledMonth: string;
+  createdAt: string;
+};
+
+/** Um lançamento da mensalidade — o valor cobrado naquele mês. */
+export type ApiSubscriptionCharge = {
+  id: string;
+  subscriberId: string;
+  month: string;
+  amount: number;
+  createdAt: string;
+};
+
 export type Bootstrap = {
   shop: ApiShop;
   services: ApiService[];
@@ -83,6 +102,11 @@ export type Bootstrap = {
   pushReady?: boolean;
   /** Só vem para o barbeiro: é o que o navegador usa para se inscrever. */
   vapidPublicKey?: string;
+  /** Só vem para barbeiro e proprietário — o cliente não vê essa lista. */
+  subscribers?: ApiSubscriber[];
+  subscriptionCharges?: ApiSubscriptionCharge[];
+  /** Valor da mensalidade. Zero significa que o plano ainda não foi configurado. */
+  monthlyPlanPrice?: number;
 };
 
 export type ApiAccount = {
@@ -216,8 +240,18 @@ export const api = {
   unsubscribePush: (id: string) =>
     call<{ ok: true }>("/api/barbers", { method: "PATCH", body: body({ id, pushSubscription: null }) }),
 
-  updateSettings: (changes: Partial<ApiShop> & { clearDemo?: boolean }) =>
+  updateSettings: (changes: Partial<ApiShop> & { clearDemo?: boolean; monthlyPlanPrice?: number }) =>
     call<{ ok: true }>("/api/settings", { method: "PATCH", body: body(changes) }),
+
+  addSubscriber: (name: string, phone: string) =>
+    call<{ subscriber: ApiSubscriber }>("/api/subscribers", { method: "POST", body: body({ name, phone }) }),
+
+  updateSubscriber: (id: string, active: boolean) =>
+    call<{ ok: true }>("/api/subscribers", { method: "PATCH", body: body({ id, active }) }),
+
+  // Anotação de pagamento recebido presencialmente, não uma cobrança real.
+  markSubscriberPaid: (id: string) =>
+    call<{ ok: true; charge: ApiSubscriptionCharge }>("/api/subscribers", { method: "PATCH", body: body({ id, markPaid: true }) }),
 
   accounts: () => call<{ accounts: ApiAccount[]; barbers: ApiBarber[] }>("/api/security/accounts"),
 

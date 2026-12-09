@@ -11,7 +11,7 @@ test("nunca guarda a senha em texto", async () => {
   const stored = await hashPassword("cortededois8");
 
   assert.ok(!stored.includes("cortededois8"));
-  assert.match(stored, /^pbkdf2\$210000\$[^$]+\$[^$]+$/);
+  assert.match(stored, /^pbkdf2\$100000\$[^$]+\$[^$]+$/);
 });
 
 test("aceita a senha correta e recusa a errada", async () => {

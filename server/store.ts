@@ -10,12 +10,11 @@ import {
   shopSettings,
 } from "@/db/schema";
 import { randomId } from "./password";
+import { shopClock } from "./timezone";
 
+/** "Hoje" no fuso da barbearia, não no fuso (UTC) do servidor. */
 export function dateISO(offset = 0) {
-  const date = new Date();
-  date.setHours(12, 0, 0, 0);
-  date.setDate(date.getDate() + offset);
-  return date.toISOString().slice(0, 10);
+  return shopClock(new Date(Date.now() + offset * 24 * 60 * 60 * 1000)).date;
 }
 
 export function normalizePhone(value: string) {
@@ -53,9 +52,10 @@ const SEED_AVAILABILITY: Record<string, Partial<Record<number, { start: string; 
 export async function ensureSeed() {
   const db = getDb();
   const [settings] = await db.select().from(shopSettings).where(eq(shopSettings.id, "shop")).limit(1);
-  if (settings) return;
+  if (settings) return settings;
 
-  await db.insert(shopSettings).values({ id: "shop" });
+  const created = { id: "shop", shopName: "Bart do Corte", neighborhood: "Campo Grande · RJ", monthlyPlanPrice: 0 };
+  await db.insert(shopSettings).values(created);
 
   for (const service of SEED_SERVICES) {
     await db.insert(services).values({ ...service, active: true });
@@ -78,6 +78,7 @@ export async function ensureSeed() {
   }
 
   await seedDemoAppointments();
+  return created;
 }
 
 /** Agendamentos de vitrine, para a barbearia não abrir o painel vazio. */

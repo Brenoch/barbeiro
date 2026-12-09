@@ -14,8 +14,8 @@
     "test": "node --test \"tests/*.test.ts\"",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern hostgator-dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "wrangler d1 migrations apply site-creator-d1 --config wrangler.d1.jsonc --local",
-    "db:migrate": "wrangler d1 migrations apply site-creator-d1 --config wrangler.d1.jsonc --remote"
+    "db:migrate:local": "wrangler d1 migrations apply barb --config wrangler.d1.jsonc --local",
+    "db:migrate": "wrangler d1 migrations apply barb --config wrangler.d1.jsonc --remote"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",

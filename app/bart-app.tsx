@@ -8,10 +8,10 @@ import { calculateRevenue } from "./revenue";
 type Role = "client" | "barber" | "admin";
 type Screen = "home" | "agenda" | "team" | "availability" | "management" | "profile" | "access" | "security";
 type Status = "confirmed" | "completed" | "cancelled" | "noshow";
-type IconName = "home" | "calendar" | "plus" | "scissors" | "user" | "grid" | "wallet" | "arrow-right" | "arrow-left" | "arrow-up-right" | "check" | "close" | "download" | "lock";
+type IconName = "home" | "calendar" | "plus" | "scissors" | "user" | "grid" | "wallet" | "arrow-right" | "arrow-left" | "arrow-up-right" | "check" | "close" | "download" | "lock" | "instagram";
 
 const iconPaths: Record<IconName, React.ReactNode> = {
-  home: <><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 21v-6h6v6" /></>, calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></>, plus: <path d="M12 5v14M5 12h14" />, scissors: <><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="m8.6 7.5 10.4 9M8.6 16.5 19 7.5" /></>, user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6" /></>, grid: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></>, wallet: <><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19a1 1 0 0 1 1 1v2H6.5A2.5 2.5 0 0 0 4 10.5v7A2.5 2.5 0 0 0 6.5 20H20v-3" /><path d="M20 10h-5a2 2 0 0 0 0 4h5z" /></>, "arrow-right": <path d="M5 12h14m-6-6 6 6-6 6" />, "arrow-left": <path d="M19 12H5m6 6-6-6 6-6" />, "arrow-up-right": <path d="M7 17 17 7m-7 0h7v7" />, check: <path d="m5 12 4.5 4.5L19 7" />, close: <path d="m6 6 12 12M18 6 6 18" />, download: <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />, lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
+  home: <><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 21v-6h6v6" /></>, calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></>, plus: <path d="M12 5v14M5 12h14" />, scissors: <><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="m8.6 7.5 10.4 9M8.6 16.5 19 7.5" /></>, user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6" /></>, grid: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></>, wallet: <><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19a1 1 0 0 1 1 1v2H6.5A2.5 2.5 0 0 0 4 10.5v7A2.5 2.5 0 0 0 6.5 20H20v-3" /><path d="M20 10h-5a2 2 0 0 0 0 4h5z" /></>, "arrow-right": <path d="M5 12h14m-6-6 6 6-6 6" />, "arrow-left": <path d="M19 12H5m6 6-6-6 6-6" />, "arrow-up-right": <path d="M7 17 17 7m-7 0h7v7" />, check: <path d="m5 12 4.5 4.5L19 7" />, close: <path d="m6 6 12 12M18 6 6 18" />, download: <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />, lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>, instagram: <><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17" cy="7" r=".6" fill="currentColor" /></>,
 };
 
 function Icon({ name, label }: { name: IconName; label?: string }) { return <svg className="icon" viewBox="0 0 24 24" aria-hidden={label ? undefined : true} aria-label={label} role={label ? "img" : undefined} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{iconPaths[name]}</svg>; }
@@ -53,6 +53,23 @@ type Appointment = {
   autoCompletedAt?: string;
 };
 
+type Subscriber = {
+  id: string;
+  name: string;
+  phone: string;
+  active: boolean;
+  /** "AAAA-MM" do último mês já registrado como pago, ou vazio. */
+  lastBilledMonth: string;
+};
+
+type SubscriptionCharge = {
+  id: string;
+  subscriberId: string;
+  month: string;
+  amount: number;
+  createdAt: string;
+};
+
 type WorkDay = {
   weekday: number;
   enabled: boolean;
@@ -82,6 +99,10 @@ type StoreData = {
   pushReady: boolean;
   /** Só vem preenchido para o barbeiro: é o que o navegador usa pra assinar. */
   vapidPublicKey: string;
+  /** Clientes do plano mensal. Vazio para o cliente — é dado interno da equipe. */
+  subscribers: Subscriber[];
+  subscriptionCharges: SubscriptionCharge[];
+  monthlyPlanPrice: number;
 };
 
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -106,6 +127,9 @@ const emptyData: StoreData = {
   neighborhood: "Campo Grande · RJ",
   pushReady: false,
   vapidPublicKey: "",
+  subscribers: [],
+  subscriptionCharges: [],
+  monthlyPlanPrice: 0,
 };
 
 /** Converte a resposta da API no formato que as telas já consomem. */
@@ -132,6 +156,9 @@ function toStoreData(payload: Bootstrap): StoreData {
     neighborhood: payload.shop.neighborhood,
     pushReady: payload.pushReady ?? false,
     vapidPublicKey: payload.vapidPublicKey ?? "",
+    subscribers: payload.subscribers ?? [],
+    subscriptionCharges: payload.subscriptionCharges ?? [],
+    monthlyPlanPrice: payload.monthlyPlanPrice ?? 0,
   };
 }
 
@@ -156,6 +183,13 @@ function timeLabel(total: number) {
 
 /** Precisa bater com BLOCK_SLOT_MINUTES no servidor: um bloqueio = 30 min. */
 const BLOCK_SLOT_MINUTES = 30;
+
+/** Os mesmos horários de 30 min que o servidor grava ao bloquear `start`–`end`. */
+function slotsBetween(start: string, end: string) {
+  const result: string[] = [];
+  for (let value = minutes(start); value < minutes(end); value += BLOCK_SLOT_MINUTES) result.push(timeLabel(value));
+  return result;
+}
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" }).format(new Date(`${value}T12:00:00`));
@@ -225,6 +259,32 @@ export default function BartApp() {
     [refresh],
   );
 
+  /**
+   * Como `run`, mas aplica o resultado esperado na tela antes da resposta do
+   * servidor chegar — pra ações de lista (concluir, cancelar, bloquear
+   * horário) o clique precisa refletir na hora, sem esperar a viagem de rede.
+   * Se a ação falhar, volta pro estado de antes; se der certo, ainda busca os
+   * dados de verdade em segundo plano (sem travar a tela) pra corrigir
+   * qualquer coisa que a previsão não tenha calculado (ex.: faturamento).
+   */
+  const runOptimistic = useCallback(
+    async (predict: (current: StoreData) => StoreData, action: () => Promise<unknown>, successMessage?: string) => {
+      const previous = data;
+      setData(predict(previous));
+      try {
+        await action();
+        if (successMessage) setToast(successMessage);
+        refresh().catch(() => undefined);
+        return true;
+      } catch (error) {
+        setData(previous);
+        setToast(error instanceof ApiError ? error.message : "Falha de conexão com a barbearia.");
+        return false;
+      }
+    },
+    [data, refresh],
+  );
+
   /* eslint-disable react-hooks/set-state-in-effect -- estado inicial vem do servidor */
   useEffect(() => {
     const path = window.location.pathname.replace(/\/+$/, "");
@@ -232,9 +292,17 @@ export default function BartApp() {
     setPortal(routeRole);
     setAccessMode(routeRole);
 
+    // As duas viagens ao servidor não dependem uma da outra — session só lê o
+    // cookie, bootstrap lê o próprio cookie de novo por conta própria. Pedir
+    // as duas ao mesmo tempo (em vez de esperar a primeira acabar pra só
+    // então começar a segunda) corta quase pela metade o tempo até a tela
+    // sair do "carregando".
+    const sessionRequest = api.session();
+    const bootstrapRequest = api.bootstrap();
+
     (async () => {
       try {
-        const status = await api.session();
+        const status = await sessionRequest;
         setSetupRequired(status.setupRequired);
         setSession(status.session);
 
@@ -253,14 +321,14 @@ export default function BartApp() {
           setAccessStep(routeRole === "client" ? "client" : "staff");
         }
 
-        await refresh();
+        setData(toStoreData(await bootstrapRequest));
       } catch {
         setToast("Não foi possível falar com o servidor da barbearia.");
       } finally {
         setReady(true);
       }
     })();
-  }, [refresh]);
+  }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   /**
@@ -295,7 +363,18 @@ export default function BartApp() {
   const barbers = useMemo(() => new Map(data.barbers.map(item => [item.id, item])), [data.barbers]);
   const completed = data.appointments.filter(item => item.status === "completed");
   const currentDate = dateISO();
-  const revenue = calculateRevenue(data.appointments, currentDate);
+  const todayWeekday = new Date().getDay();
+  const todaySchedules = data.barbers.filter(item => item.active).flatMap(item => data.availability[item.id]?.filter(day => day.weekday === todayWeekday && day.enabled) ?? []);
+  const hoursLine = todaySchedules.length ? `Hoje ${todaySchedules.map(item => item.start).sort()[0]} às ${todaySchedules.map(item => item.end).sort().at(-1)}` : "Fechado hoje";
+  // A mensalidade entra no faturamento geral como se fosse um atendimento
+  // concluído — o dia em que ela foi lançada. Não é da conta de um barbeiro
+  // específico, então não entra na produção pessoal de ninguém.
+  const monthlyCharges = data.subscriptionCharges.map(item => ({
+    price: item.amount,
+    date: item.createdAt.slice(0, 10),
+    status: "completed" as const,
+  }));
+  const revenue = calculateRevenue([...data.appointments, ...monthlyCharges], currentDate);
   const barberAppointments = data.appointments.filter(item => item.barberId === currentBarberId);
   const barberRevenue = calculateRevenue(barberAppointments, currentDate);
   // Ordenado por horário: é a ordem em que os clientes vão chegar.
@@ -304,18 +383,19 @@ export default function BartApp() {
     .sort((a, b) => a.time.localeCompare(b.time));
 
   /**
-   * Grade de horários do dia escolhido.
+   * Grade de horários livres do dia escolhido.
    *
    * Só entram horários dentro do expediente do barbeiro: mostrar 08:00 quando
    * ele abre às 09:00 fazia a agenda parecer cheia sem ter ninguém marcado.
-   * Aqui, cinza significa uma coisa só — já foi tomado.
+   * Os já tomados nem entram na lista — mostrar um horário só pra dizer que
+   * não dá pra escolher ele não ajuda quem está agendando.
    *
    * A ocupação vem de `busySlots`, montado no servidor. O cliente não enxerga
    * a agenda dos outros, mas precisa saber o que já foi pego, senão escolhe um
    * horário e só descobre na confirmação que não dava.
    */
   const timeSlots = useMemo(() => {
-    const result: { time: string; available: boolean }[] = [];
+    const result: string[] = [];
     const duration = services.get(booking.serviceId)?.duration ?? 30;
     const day = new Date(`${booking.date}T12:00:00`).getDay();
     const schedule = data.availability[booking.barberId]?.find(item => item.weekday === day);
@@ -324,16 +404,32 @@ export default function BartApp() {
     const opens = minutes(schedule.start);
     const closes = minutes(schedule.end);
     const busy = data.busySlots.filter(item => item.date === booking.date && item.barberId === booking.barberId);
+    // Hoje, um horário que já passou não entra — não faz sentido oferecer e
+    // só recusar na confirmação.
+    const now = new Date();
+    const earliest = booking.date === dateISO() ? now.getHours() * 60 + now.getMinutes() : -1;
 
     for (let value = opens; value + duration <= closes; value += 30) {
+      if (value < earliest) continue;
+
       const taken = busy.some(item => {
         const start = minutes(item.time);
         return value < start + item.duration && value + duration > start;
       });
-      result.push({ time: timeLabel(value), available: !taken });
+      if (!taken) result.push(timeLabel(value));
     }
     return result;
   }, [booking, data.availability, data.busySlots, services]);
+
+  // Enquanto o agendamento está aberto, um horário pode ser tomado por outra
+  // pessoa (ou bloqueado pelo barbeiro) a qualquer momento; sem isso, o
+  // cliente só veria a mudança se recarregasse a página na mão.
+  useEffect(() => {
+    if (!bookingOpen) return;
+    const interval = setInterval(() => { refresh().catch(() => undefined); }, 10_000);
+    return () => clearInterval(interval);
+  }, [bookingOpen, refresh]);
+
 
   const navItems: [string, IconName, string][] = role === "client"
     ? [["home", "home", "Início"], ["agenda", "calendar", "Agendamentos"], ["plus", "plus", "Agendar"], ["team", "scissors", "Equipe"], ["profile", "user", "Perfil"]]
@@ -427,25 +523,28 @@ export default function BartApp() {
     setScreen(target as Screen);
   }
 
-  function requestBooking() {
-    if (!session) {
-      openAccess("client", true);
-      return;
-    }
-    openBooking();
+  // O cliente escolhe tudo antes de se identificar: nome e telefone só são
+  // pedidos na confirmação, dentro da própria ficha.
+  function requestBooking(preset: { serviceId?: string; barberId?: string } = {}) {
+    setBooking({ serviceId: preset.serviceId ?? "", barberId: preset.barberId ?? "", date: "", time: "" });
+    setBookedEvent(null);
+    setBookingStep(preset.serviceId ? (preset.barberId ? 3 : 2) : 1);
+    setBookingOpen(true);
   }
 
   function openBooking() {
-    setBooking({ serviceId: "", barberId: "", date: dateISO(1), time: "" });
-    setBookedEvent(null);
-    setBookingStep(1);
-    setBookingOpen(true);
+    requestBooking();
   }
 
   async function confirmBooking() {
     let created: string | null = null;
 
     const ok = await run(async () => {
+      if (!session || session.role !== "client") {
+        const { session: created } = await api.loginClient(credentials.name, credentials.phone);
+        setSession({ ...created, phone: credentials.phone });
+        setCredentials(emptyCredentials);
+      }
       const result = await api.book({
         serviceId: booking.serviceId,
         barberId: booking.barberId,
@@ -478,7 +577,13 @@ export default function BartApp() {
   }
 
   function updateAppointment(id: string, status: Status, paid?: boolean) {
-    void run(
+    void runOptimistic(
+      current => ({
+        ...current,
+        appointments: current.appointments.map(item =>
+          item.id === id ? { ...item, status, ...(paid !== undefined ? { paid } : {}) } : item,
+        ),
+      }),
       () => api.updateAppointment({ id, status, paid }),
       status === "completed" ? "Atendimento concluído" : "Agendamento atualizado",
     );
@@ -486,12 +591,32 @@ export default function BartApp() {
 
   function blockRange(start: string, end: string) {
     if (!currentBarberId) return;
-    void run(() => api.blockRange(selectedDate, start, end), `Bloqueado das ${start} às ${end}`);
+    void runOptimistic(
+      current => {
+        const already = new Set(
+          current.blocks.filter(item => item.barberId === currentBarberId && item.date === selectedDate).map(item => item.time),
+        );
+        const additions = slotsBetween(start, end)
+          .filter(time => !already.has(time))
+          .map(time => ({ id: `temp-${time}`, barberId: currentBarberId, date: selectedDate, time }));
+        return { ...current, blocks: [...current.blocks, ...additions] };
+      },
+      () => api.blockRange(selectedDate, start, end),
+      `Bloqueado das ${start} às ${end}`,
+    );
   }
 
   function unblockRange(start: string, end: string) {
     if (!currentBarberId) return;
-    void run(() => api.unblockRange(selectedDate, start, end), "Horário liberado");
+    const freed = new Set(slotsBetween(start, end));
+    void runOptimistic(
+      current => ({
+        ...current,
+        blocks: current.blocks.filter(item => !(item.barberId === currentBarberId && item.date === selectedDate && freed.has(item.time))),
+      }),
+      () => api.unblockRange(selectedDate, start, end),
+      "Horário liberado",
+    );
   }
 
   function updateAvailability(weekdayNumber: number, changes: Partial<WorkDay>) {
@@ -519,7 +644,7 @@ export default function BartApp() {
   return (
     <main className="app-shell">
       <section className="app-frame">
-        <Header role={role} session={session} items={accessRequired ? [] : navItems} screen={screen} onNavigate={navigate} onOpen={() => session ? setScreen("profile") : openAccess(portal)} />
+        <Header hoursLine={hoursLine} role={role} session={session} items={accessRequired ? [] : navItems} screen={screen} onNavigate={navigate} onOpen={() => session ? setScreen("profile") : openAccess(portal)} />
 
         <div className="app-content">
           {accessRequired && <AccessScreen mode={accessMode} step={accessStep} credentials={credentials} setCredentials={setCredentials} error={loginError} busy={busy} submit={submitAccess} cancel={() => { setPendingBooking(false); if (portal === "client") setScreen("home"); else window.location.assign("/"); }} />}
@@ -530,7 +655,7 @@ export default function BartApp() {
             {screen === "agenda" && <AgendaScreen role={role} barberId={currentBarberId} data={data} barbers={barbers} selectedDate={selectedDate} setSelectedDate={setSelectedDate} updateAppointment={updateAppointment} blockRange={blockRange} unblockRange={unblockRange} />}
             {screen === "team" && <TeamScreen data={data} openBooking={requestBooking} />}
             {screen === "availability" && role === "barber" && currentBarberId && <AvailabilityScreen barberName={session?.name ?? "Barbeiro"} days={data.availability[currentBarberId] ?? defaultWeek({})} updateDay={updateAvailability} />}
-            {screen === "management" && role === "barber" && <EarningsScreen appointments={completed.filter(item => item.barberId === currentBarberId)} revenue={barberRevenue.month} />}
+            {screen === "management" && role === "barber" && <EarningsScreen appointments={completed.filter(item => item.barberId === currentBarberId)} revenue={barberRevenue.month} data={data} run={run} />}
             {screen === "management" && role === "admin" && <ManagementScreen data={data} run={run} newService={newService} setNewService={setNewService} addService={addService} />}
             {screen === "security" && role === "admin" && <SecurityScreen setToast={setToast} />}
             {screen === "profile" && session && <ProfileScreen session={session} pushReady={data.pushReady} vapidPublicKey={data.vapidPublicKey} barber={currentBarberId ? barbers.get(currentBarberId) ?? null : null} run={run} logout={logout} />}
@@ -551,6 +676,10 @@ export default function BartApp() {
           bookedEvent={bookedEvent}
           close={closeBooking}
           confirm={confirmBooking}
+          needsIdentity={!session || session.role !== "client"}
+          credentials={credentials}
+          setCredentials={setCredentials}
+          busy={busy}
         />
       )}
       {toast && <div className="toast"><Icon name="check" />{toast}</div>}
@@ -573,7 +702,6 @@ function AccessScreen({ mode, step, credentials, setCredentials, error, busy, su
     {step !== "change-password" && <button className="access-back" onClick={cancel}><Icon name="arrow-left" /> VOLTAR AO SITE</button>}
     <section className="access-card">
       <div className="access-brand"><img src="/bart-logo.jpg" alt="" /><span>BART DO CORTE</span></div>
-      <small>{copy.overline}</small>
       <h1>{copy.title}</h1>
       <p>{copy.subtitle}</p>
       <form onSubmit={event => { event.preventDefault(); submit(); }}>
@@ -605,16 +733,16 @@ function AccessScreen({ mode, step, credentials, setCredentials, error, busy, su
   </div>;
 }
 
-function Header({ role, session, items, screen, onNavigate, onOpen }: { role: Role; session: Session | null; items: [string, IconName, string][]; screen: Screen; onNavigate: (target: string) => void; onOpen: () => void }) {
-  const initials = session?.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "→";
+function Header({ hoursLine, role, session, items, screen, onNavigate, onOpen }: { hoursLine: string; role: Role; session: Session | null; items: [string, IconName, string][]; screen: Screen; onNavigate: (target: string) => void; onOpen: () => void }) {
+  const initials = session?.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
   return (
     <header className="topbar">
       <div className="brand-lockup">
         <img src="/bart-logo.jpg" alt="Bart do Corte" />
-        <div><span>BARBEARIA</span><strong>BART DO CORTE</strong><em>Ter–Sex 09–19h · Sáb 09–18h</em></div>
+        <div><span>BARBEARIA</span><strong>BART DO CORTE</strong><em>{hoursLine}</em></div>
       </div>
       <nav className="desktop-top-nav" aria-label="Navegação para desktop">{items.map(([target, icon, label]) => <button key={target} className={`${target === "plus" ? "desktop-top-cta" : ""} ${screen === target ? "active" : ""}`} onClick={() => onNavigate(target)}><Icon name={icon} /><b>{label}</b></button>)}</nav>
-      <button className="role-button" onClick={onOpen}><span>{session ? `${roleLabels[role]} · ${session.name}` : "Entrar"}</span><b>{initials}</b></button>
+      <button className={`role-button ${session ? "" : "anonymous"}`} onClick={onOpen}><span>{session ? `${roleLabels[role]} · ${session.name}` : "Entrar"}</span><b>{initials || <Icon name="arrow-right" />}</b></button>
     </header>
   );
 }
@@ -625,15 +753,17 @@ function Marquee() {
 }
 
 const haircutGallery = [
-  { image: "/referencia-corte-barba.jpg", imagePosition: "center", name: "Corte & barba", detail: "Corte completo com acabamento da barba", price: 50, duration: "40 min" },
-  { image: "/referencia-corte-infantil.jpg", imagePosition: "center", name: "Corte infantil", detail: "Corte pensado para os pequenos", price: 35, duration: "30 min" },
-  { image: "/referencia-pigmentacao.jpg", imagePosition: "center", name: "Corte + pigmentação", detail: "Acabamento com pigmentação", price: 40, duration: "45 min" },
-  { image: "/referencia-nevou.jpg", imagePosition: "center", name: "Nevou - colorido", detail: "Descoloração e cor", price: 95, duration: "2 h" },
-  { image: null, imagePosition: "center", name: "Pezinho + sobrancelha + bigode", detail: "Acabamento preciso nos detalhes", price: 15, duration: "20 min" },
-  { image: "/referencia-reflexo.jpg", imagePosition: "center", name: "Reflexo", detail: "Mechas e iluminação", price: 80, duration: "1 h" },
+  { image: "/referencia-corte-barba.jpg", imagePosition: "center", name: "Corte & barba", detail: "Corte completo com acabamento da barba", serviceId: "combo" },
+  { image: "/referencia-corte-infantil.jpg", imagePosition: "center", name: "Corte infantil", detail: "Corte pensado para os pequenos", serviceId: "kids" },
+  { image: "/referencia-pigmentacao.jpg", imagePosition: "center", name: "Corte + pigmentação", detail: "Acabamento com pigmentação" },
+  { image: "/referencia-nevou.jpg", imagePosition: "center", name: "Nevou - colorido", detail: "Descoloração e cor" },
+  { image: null, imagePosition: "center", name: "Pezinho + sobrancelha + bigode", detail: "Acabamento preciso nos detalhes" },
+  { image: "/referencia-reflexo.jpg", imagePosition: "center", name: "Reflexo", detail: "Mechas e iluminação" },
 ];
 
-function ClientHome({ data, session, openBooking, setScreen }: { data: StoreData; session: Session | null; openBooking: () => void; setScreen: (screen: Screen) => void }) {
+type BookingPreset = { serviceId?: string; barberId?: string };
+
+function ClientHome({ data, session, openBooking, setScreen }: { data: StoreData; session: Session | null; openBooking: (preset?: BookingPreset) => void; setScreen: (screen: Screen) => void }) {
   // O servidor já entrega apenas os agendamentos deste cliente.
   const next = session ? data.appointments.find(item => item.status === "confirmed" && item.date >= dateISO()) : undefined;
   const service = data.services.find(item => item.id === next?.serviceId);
@@ -644,27 +774,46 @@ function ClientHome({ data, session, openBooking, setScreen }: { data: StoreData
     if (!schedules.length) return { label: dayLabels[dayNumber], hours: "FECHADO", closed: true };
     const start = schedules.map(item => item.start).sort()[0];
     const end = schedules.map(item => item.end).sort().at(-1);
-    return { label: dayLabels[dayNumber], hours: `${start} – ${end}`, closed: false };
+    return { label: dayLabels[dayNumber], hours: `${start} – ${end}`, closed: false, dayNumber };
   });
+  const today = openingHours.find(item => item.label === dayLabels[new Date().getDay()]);
+  const activeBarbers = data.barbers.filter(item => item.active);
   return <>
+    {next && <section className="upcoming-card">
+      <div><small>SUA PRÓXIMA FICHA</small><strong>{formatDate(next.date)} · {next.time}</strong><p>{service?.name} com {barber?.name}</p></div>
+      <button onClick={() => setScreen("agenda")}>VER</button>
+    </section>}
     <section className="client-hero">
-      <div className="hero-copy">
-        <p className="hero-location"><i /> CAMPO GRANDE · RIO DE JANEIRO</p>
-        <h1><span>BART</span><span>DO CORTE</span></h1>
-        <p className="hero-description">Seu horário, seu barbeiro e seu próximo visual em poucos toques.</p>
-        <button className="primary-action" onClick={openBooking}>AGENDAR PELO APP <Icon name="arrow-right" /></button>
+      <div className="hero-ticket">
+        <div className="hero-ticket-body">
+          <img className="hero-stamp" src="/bart-logo-512.png" alt="Selo da Bart do Corte" />
+          <h1><span>BART</span><span>DO CORTE</span></h1>
+          <p className="hero-description">Seu horário, seu barbeiro e seu próximo visual em poucos toques.</p>
+          <dl className="hero-ticket-facts">
+            <div><dt>ONDE</dt><dd>Campo Grande · RJ</dd></div>
+            <div><dt>HOJE</dt><dd>{today ? (today.closed ? "Fechado" : today.hours.replace(" – ", " às ")) : "—"}</dd></div>
+          </dl>
+        </div>
+        <div className="hero-ticket-stub">
+          <button className="primary-action" onClick={() => openBooking()}>AGENDAR MEU HORÁRIO <Icon name="arrow-right" /></button>
+        </div>
       </div>
     </section>
     <Marquee />
-    {next && <section className="upcoming-card">
-      <div><small>PRÓXIMO HORÁRIO</small><strong>{formatDate(next.date)} · {next.time}</strong><p>{service?.name} com {barber?.name}</p></div>
-      <button onClick={() => setScreen("agenda")}>VER</button>
-    </section>}
     <section className="section-block">
-      <SectionTitle overline="ESCOLHA O SEU" title="Próximo estilo" action="Ver agenda" onAction={() => setScreen("agenda")} />
-      <div className="service-grid">{data.services.filter(item => item.active).map((item, index) => <button key={item.id} onClick={openBooking}><span>{String(index + 1).padStart(2, "0")}</span><h3>{item.name}</h3><p>{item.description}</p><b>{money.format(item.price)}</b><em>{item.duration} min</em></button>)}</div>
+      <SectionTitle overline="" title="Serviços e preços" />
+      <div className="service-grid">{data.services.filter(item => item.active).map((item, index) => <button key={item.id} onClick={() => openBooking({ serviceId: item.id })} aria-label={`Agendar ${item.name}`}><span>{String(index + 1).padStart(2, "0")}</span><h3>{item.name}</h3><p>{item.description}</p><b>{money.format(item.price)}</b><em>{item.duration} min</em></button>)}</div>
     </section>
-    <LookbookSection openBooking={openBooking} />
+    {activeBarbers.length > 0 && <section className="section-block barber-strip-section">
+      <SectionTitle overline="" title="Escolha seu barbeiro" />
+      <div className="barber-strip">{activeBarbers.map((item, index) => <button key={item.id} onClick={() => openBooking({ barberId: item.id })} aria-label={`Agendar com ${item.name}`}>
+        <BarberAvatar barber={item} index={index} />
+        <b>{item.name}</b>
+        <span>{item.specialty}</span>
+        <em>VER HORÁRIOS <Icon name="arrow-right" /></em>
+      </button>)}</div>
+    </section>}
+    <LookbookSection services={data.services} openBooking={openBooking} />
     <section className="map-section" id="localizacao">
       <SectionTitle overline="ONDE ESTAMOS" title="Campo Grande · RJ" />
       <div className="map-frame">
@@ -674,13 +823,12 @@ function ClientHome({ data, session, openBooking, setScreen }: { data: StoreData
     </section>
     <section className="contact-section">
       <div className="contact-copy">
-        <small>{"// CONTATO E LOCALIZAÇÃO"}</small>
         <h2>NOS<br /><span>ENCONTRE</span></h2>
         <dl><div><dt>REGIÃO</dt><dd>Campo Grande · Rio de Janeiro · RJ</dd></div><div><dt>ATENDIMENTO</dt><dd>Agendamento direto pelo aplicativo</dd></div></dl>
         <p>Escolha seu barbeiro, veja os horários liberados e reserve direto pelo aplicativo.</p>
       </div>
       <div className="opening-hours">
-        <small>{"// HORÁRIOS"}</small>
+        <h3>Horários</h3>
         <p>Atualizados conforme a disponibilidade da equipe</p>
         {openingHours.map(item => <div className={`hours-row${item.closed ? " muted" : ""}`} key={item.label}><span>{item.label}</span><b>{item.hours}</b></div>)}
       </div>
@@ -689,15 +837,15 @@ function ClientHome({ data, session, openBooking, setScreen }: { data: StoreData
       <div className="footer-main">
         <div className="footer-brand">
           <img src="/bart-logo.jpg" alt="" />
-          <div><small>BARBEARIA</small><strong>BART DO CORTE</strong></div>
+          <div><strong>BART DO CORTE</strong></div>
         </div>
         <div className="footer-location">
           <small>CAMPO GRANDE · RIO DE JANEIRO · RJ</small>
         </div>
         <nav className="footer-links" aria-label="Atalhos do rodapé">
           <a className="footer-instagram" href="https://www.instagram.com/barbearia_bartdocorte/" target="_blank" rel="noreferrer" aria-label="Instagram da Bart do Corte">
-            <span>INSTAGRAM</span>
-            <b>@BARBEARIA_BARTDOCORTE <Icon name="arrow-up-right" /></b>
+            
+            <b><Icon name="instagram" />@BARBEARIA_BARTDOCORTE <Icon name="arrow-up-right" /></b>
           </a>
         </nav>
       </div>
@@ -709,20 +857,27 @@ function ClientHome({ data, session, openBooking, setScreen }: { data: StoreData
   </>;
 }
 
-function LookbookSection({ openBooking }: { openBooking: () => void }) {
+function LookbookSection({ services, openBooking }: { services: Service[]; openBooking: (preset?: BookingPreset) => void }) {
   return <section className="lookbook-section">
     <SectionTitle overline="REFERÊNCIAS DE CORTE" title="Inspire seu visual" />
-    <div className="lookbook-grid">{haircutGallery.map(style => <button className={`look-card${style.image ? "" : " look-card--detail"}`} key={style.name} onClick={openBooking} aria-label={`Agendar ${style.name}`}>
-      {style.image && <img src={style.image} alt={`Referência de ${style.name}`} loading="lazy" decoding="async" style={{ objectPosition: style.imagePosition }} />}
-      <div><h3>{style.name}</h3><p>{style.detail}</p><dl className="look-card-meta"><div><dt>VALOR</dt><dd>{money.format(style.price)}</dd></div><div><dt>DURAÇÃO</dt><dd>{style.duration}</dd></div></dl><b>AGENDAR ESTE ESTILO <Icon name="arrow-right" /></b></div>
-    </button>)}</div>
+    <div className="lookbook-grid">{haircutGallery.map(style => {
+      const service = "serviceId" in style ? services.find(item => item.id === style.serviceId && item.active) : undefined;
+      const body = <>
+        {style.image && <img src={style.image} alt={`Referência de ${style.name}`} loading="lazy" decoding="async" style={{ objectPosition: style.imagePosition }} />}
+        <div><h3>{style.name}</h3><p>{style.detail}</p>{service ? <><dl className="look-card-meta"><div><dt>VALOR</dt><dd>{money.format(service.price)}</dd></div><div><dt>DURAÇÃO</dt><dd>{service.duration} min</dd></div></dl><b>AGENDAR ESTE ESTILO <Icon name="arrow-right" /></b></> : <b>CONSULTE NA BARBEARIA</b>}</div>
+      </>;
+      const className = `look-card${style.image ? "" : " look-card--detail"}`;
+      return service
+        ? <button className={className} key={style.name} onClick={() => openBooking({ serviceId: service.id })} aria-label={`Agendar ${style.name}`}>{body}</button>
+        : <article className={className} key={style.name}>{body}</article>;
+    })}</div>
   </section>;
 }
 
 function BarberHome({ barberName, appointments, revenue }: { barberName: string; appointments: Appointment[]; revenue: { today: number; month: number } }) {
   return <div className="dashboard-page">
     <PageIntro overline={`BOM TRABALHO, ${barberName.toUpperCase()}`} title="Sua rotina hoje" subtitle={`${appointments.length} horários na agenda`} />
-    <div className="metric-grid"><Metric label="Produção hoje" value={money.format(revenue.today)} tone="gold" /><Metric label="Produção no mês" value={money.format(revenue.month)} /><Metric label="Agenda hoje" value={String(appointments.length)} /></div>
+    <div className="metric-grid"><Metric label="Produção hoje" value={money.format(revenue.today)} tone="ticket" /><Metric label="Produção no mês" value={money.format(revenue.month)} /><Metric label="Agenda hoje" value={String(appointments.length)} /></div>
     <SectionTitle overline="AGENDA DE HOJE" title="Próximos clientes" />
     <div className="appointment-list">{appointments.map(item => <CompactAppointment key={item.id} item={item} showPhone />)}</div>
   </div>;
@@ -787,7 +942,7 @@ function AdminHome({ data, revenue, todayAppointments, setScreen }: { data: Stor
   });
 
   return <div className="dashboard-page admin-dashboard">
-    <header className="admin-overview-head"><div><small>PAINEL DO PROPRIETÁRIO</small><h1>Visão geral</h1><p>Acompanhe a operação da Bart do Corte em um só lugar.</p></div></header>
+    <header className="admin-overview-head"><div><h1>Visão geral</h1><p>Acompanhe a operação da Bart do Corte em um só lugar.</p></div></header>
 
     <section className="admin-kpi-grid" aria-label="Indicadores da barbearia">
       <article className="admin-kpi primary"><span>FATURAMENTO DO MÊS</span><strong>{money.format(revenue.month)}</strong><p>Somente atendimentos concluídos</p><i><Icon name="arrow-up-right" /></i></article>
@@ -798,13 +953,13 @@ function AdminHome({ data, revenue, todayAppointments, setScreen }: { data: Stor
 
     <div className="admin-main-grid">
       <section className="admin-revenue-panel">
-        <header><div><small>MOVIMENTO SEMANAL</small><h2>Ritmo da barbearia</h2></div><div className="occupancy-badge"><span>OCUPAÇÃO HOJE</span><b>{occupancy}%</b></div></header>
+        <header><div><h2>Ritmo da barbearia</h2></div><div className="occupancy-badge"><span>OCUPAÇÃO HOJE</span><b>{occupancy}%</b></div></header>
         <div className="admin-bar-chart">{weeklyMovement.map(day => <div className="admin-bar-column" key={day.date}><span>{day.count}</span><i><b style={{ height: `${day.height}%` }} /></i><small>{weekday(day.date).toUpperCase()}</small></div>)}</div>
         <footer><span><i className="confirmed-dot" /> Agendamentos por dia</span><p>Últimos 7 dias, sem contar cancelados.</p></footer>
       </section>
 
       <section className="admin-agenda-panel">
-        <header><div><small>OPERAÇÃO DE HOJE</small><h2>Próximos horários</h2></div><button onClick={() => setScreen("agenda")}>VER AGENDA <Icon name="arrow-right" /></button></header>
+        <header><div><h2>Próximos horários</h2></div><button onClick={() => setScreen("agenda")}>VER AGENDA <Icon name="arrow-right" /></button></header>
         <div className="admin-agenda-list">{todayAppointments.length ? todayAppointments.slice(0, 5).map(item => {
           const barber = data.barbers.find(current => current.id === item.barberId);
           return <article key={item.id}><time>{item.time}</time><div><b>{item.client}</b><span>{item.serviceName} · {barber?.name}</span></div><em className={item.status}>{statusLabels[item.status]}</em></article>;
@@ -813,7 +968,7 @@ function AdminHome({ data, revenue, todayAppointments, setScreen }: { data: Stor
     </div>
 
     <section className="admin-team-panel">
-      <header><div><small>EQUIPE</small><h2>Desempenho dos barbeiros</h2></div><button onClick={() => setScreen("management")}>VER GESTÃO <Icon name="arrow-right" /></button></header>
+      <header><div><h2>Desempenho dos barbeiros</h2></div><button onClick={() => setScreen("management")}>VER GESTÃO <Icon name="arrow-right" /></button></header>
       <div className="admin-team-grid">{barberStats.map((barber, index) => <article key={barber.id}>
         <div className="admin-barber-heading"><span>{barber.name.charAt(0)}<i>0{index + 1}</i></span><div><small>{barber.specialty}</small><h3>{barber.name}</h3></div></div>
         <div className="admin-barber-numbers"><div><span>PRODUÇÃO</span><strong>{money.format(barber.produced)}</strong></div><div><span>ATENDIMENTOS</span><strong>{barber.appointments}</strong></div></div>
@@ -880,7 +1035,7 @@ function AgendaScreen({ role, barberId, data, barbers, selectedDate, setSelected
         </article>)}
       </div>}
     </section>}
-    <div className="timeline">{dayItems.length ? dayItems.map(item => <article key={item.id} className={`timeline-item status-${item.status}`}><time>{item.time}</time><div><span className="status-pill">{statusLabels[item.status]}</span><h3>{item.serviceName}</h3><p>{role === "client" ? `com ${barbers.get(item.barberId)?.name}` : item.client}</p>{role !== "client" && <small>{item.phone} · {money.format(item.price)}</small>}{item.paid && <small className="payment-paid">{item.autoCompletedAt ? "Pago automaticamente" : "Pago"}</small>}<div className="item-actions">{item.status === "confirmed" && role !== "client" && <button onClick={() => updateAppointment(item.id, "completed", true)}>Concluir</button>}{item.status === "confirmed" && <button className="ghost" onClick={() => updateAppointment(item.id, "cancelled")}>Cancelar</button>}</div></div></article>) : <EmptyState title="Nenhum horário neste dia" text="Não há agendamentos para esta data." />}</div>
+    <div className="timeline">{dayItems.length ? dayItems.map(item => <article key={item.id} className={`timeline-item status-${item.status}`}><time>{item.time}</time><div><span className="status-pill">{statusLabels[item.status]}</span><h3>{item.serviceName}</h3><p>{role === "client" ? `com ${barbers.get(item.barberId)?.name}` : item.client}</p>{role !== "client" && <small>{[item.phone, money.format(item.price)].filter(Boolean).join(" · ")}</small>}{item.paid && <small className="payment-paid">{item.autoCompletedAt ? "Pago automaticamente" : "Pago"}</small>}<div className="item-actions">{item.status === "confirmed" && role !== "client" && <button onClick={() => updateAppointment(item.id, "completed", true)}>Concluir</button>}{item.status === "confirmed" && <button className="ghost" onClick={() => updateAppointment(item.id, "cancelled")}>Cancelar</button>}</div></div></article>) : <EmptyState title="Nenhum horário neste dia" text="Não há agendamentos para esta data." />}</div>
   </div>;
 }
 
@@ -899,7 +1054,7 @@ function BarberAvatar({ barber, index, className = "barber-avatar" }: { barber: 
   </div>;
 }
 
-function TeamScreen({ data, openBooking }: { data: StoreData; openBooking: () => void }) {
+function TeamScreen({ data, openBooking }: { data: StoreData; openBooking: (preset?: BookingPreset) => void }) {
   return <div className="dashboard-page">
     <PageIntro overline="NOSSA EQUIPE" title="Escolha seu barbeiro" subtitle="Profissionais da Bart do Corte" />
     <div className="team-grid">{data.barbers.filter(item => item.active).map((item, index) => <article key={item.id}>
@@ -907,7 +1062,7 @@ function TeamScreen({ data, openBooking }: { data: StoreData; openBooking: () =>
       <small>BARBEIRO</small>
       <h3>{item.name}</h3>
       <p>{item.specialty}</p>
-      <button onClick={openBooking}>VER HORÁRIOS <Icon name="arrow-right" /></button>
+      <button onClick={() => openBooking({ barberId: item.id })}>VER HORÁRIOS <Icon name="arrow-right" /></button>
     </article>)}</div>
   </div>;
 }
@@ -924,7 +1079,7 @@ function AvailabilityScreen({ barberName, days, updateDay }: { barberName: strin
   </div>;
 }
 
-function EarningsScreen({ appointments, revenue }: { appointments: Appointment[]; revenue: number }) {
+function EarningsScreen({ appointments, revenue, data, run }: { appointments: Appointment[]; revenue: number; data: StoreData; run: (action: () => Promise<unknown>, successMessage?: string) => Promise<boolean> }) {
   const monthAppointments = appointments.filter(item => item.date.startsWith(`${dateISO().slice(0, 7)}-`));
   const ticket = monthAppointments.length ? revenue / monthAppointments.length : 0;
 
@@ -939,6 +1094,7 @@ function EarningsScreen({ appointments, revenue }: { appointments: Appointment[]
       <div><span>Ticket médio</span><b>{money.format(ticket)}</b></div>
       <div><span>Atendimentos no total</span><b>{appointments.length}</b></div>
     </div>
+    <SubscribersCard data={data} run={run} canSetPrice={false} />
     <SectionTitle overline="HISTÓRICO" title="Últimos atendimentos" />
     <div className="appointment-list">{recent.map(item => <CompactAppointment key={item.id} item={item} showPhone />)}</div>
   </div>;
@@ -1075,12 +1231,91 @@ function ManagementScreen({ data, run, newService, setNewService, addService }: 
       <p className="add-form-hint">Ele nasce com a semana fechada. Crie o acesso dele em <b>Acessos</b> e peça para marcar os dias em que atende.</p>
     </div>
 
+    <SubscribersCard data={data} run={run} canSetPrice />
+
     <div className="danger-zone">
       <small>DADOS DE DEMONSTRAÇÃO</small>
       <p>Remove os cinco agendamentos de exemplo criados na instalação. Os atendimentos reais não são afetados.</p>
       <button onClick={() => run(() => api.updateSettings({ clearDemo: true }), "Dados de demonstração removidos")}>LIMPAR DEMONSTRAÇÃO</button>
     </div>
   </div>;
+}
+
+/**
+ * Clientes do plano mensal fixo. Cadastro manual — o barbeiro digita nome e
+ * telefone na hora — e o pagamento também: ele cobra presencialmente
+ * (dinheiro, Pix) e só vem aqui anotar depois. Não é uma cobrança automática.
+ */
+function SubscribersCard({ data, run, canSetPrice }: { data: StoreData; run: (action: () => Promise<unknown>, successMessage?: string) => Promise<boolean>; canSetPrice: boolean }) {
+  const [priceDraft, setPriceDraft] = useState(String(data.monthlyPlanPrice || ""));
+  const [newSubscriber, setNewSubscriber] = useState({ name: "", phone: "" });
+  const month = dateISO().slice(0, 7);
+
+  async function savePrice() {
+    const price = Number(priceDraft);
+    if (!Number.isFinite(price) || price < 0) return;
+    await run(() => api.updateSettings({ monthlyPlanPrice: price }), "Valor da mensalidade atualizado");
+  }
+
+  async function addSubscriber() {
+    if (newSubscriber.name.trim().length < 2) return;
+    const ok = await run(
+      () => api.addSubscriber(newSubscriber.name.trim(), newSubscriber.phone.trim()),
+      "Cliente cadastrado no plano",
+    );
+    if (ok) setNewSubscriber({ name: "", phone: "" });
+  }
+
+  return <>
+    <SectionTitle overline="RECEITA RECORRENTE" title="Plano mensal" />
+    <p className="availability-hint">
+      Não é cobrança automática: o cliente paga presencialmente, e quem registra o
+      recebimento aqui é você — isso é o que soma no faturamento.
+    </p>
+
+    {canSetPrice
+      ? <div className="add-form">
+        <small>VALOR DA MENSALIDADE</small>
+        <input inputMode="decimal" placeholder="Ex.: 100" value={priceDraft} onChange={event => setPriceDraft(event.target.value)} />
+        <button onClick={savePrice}>SALVAR VALOR</button>
+      </div>
+      : <p className="availability-hint">Mensalidade atual: {data.monthlyPlanPrice > 0 ? money.format(data.monthlyPlanPrice) : "ainda não definida pelo proprietário"}.</p>}
+
+    <div className="manage-list">
+      {data.subscribers.map(item => {
+        const paidThisMonth = item.lastBilledMonth === month;
+        return <article key={item.id}>
+          <div>
+            <b>{item.name}</b>
+            <span>{item.phone || "sem telefone"} · {item.active ? (paidThisMonth ? "pago este mês" : "em aberto este mês") : "fora do plano"}</span>
+          </div>
+          <div className="manage-actions">
+            {item.active && <button
+              className="link-action"
+              disabled={paidThisMonth || data.monthlyPlanPrice <= 0}
+              onClick={() => run(() => api.markSubscriberPaid(item.id), "Mensalidade registrada")}
+            >{paidThisMonth ? "JÁ REGISTRADO" : "REGISTRAR PAGAMENTO"}</button>}
+            <button
+              className={item.active ? "toggle active" : "toggle"}
+              aria-label={`Colocar ou tirar ${item.name} do plano mensal`}
+              onClick={() => run(
+                () => api.updateSubscriber(item.id, !item.active),
+                item.active ? "Cliente removido do plano" : "Cliente de volta ao plano",
+              )}
+            ><i /></button>
+          </div>
+        </article>;
+      })}
+      {data.subscribers.length === 0 && <EmptyState title="Nenhum mensalista" text="Cadastre o primeiro cliente do plano abaixo." />}
+    </div>
+
+    <div className="add-form">
+      <small>NOVO CLIENTE NO PLANO</small>
+      <input placeholder="Nome" value={newSubscriber.name} onChange={event => setNewSubscriber({ ...newSubscriber, name: event.target.value })} />
+      <input placeholder="Telefone (opcional)" value={newSubscriber.phone} onChange={event => setNewSubscriber({ ...newSubscriber, phone: event.target.value })} />
+      <button onClick={addSubscriber}>CADASTRAR NO PLANO</button>
+    </div>
+  </>;
 }
 
 function deviceLabel(userAgent: string) {
@@ -1433,20 +1668,97 @@ function ProfileScreen({ session, barber, pushReady, vapidPublicKey, run, logout
   </div>;
 }
 
-function BookingSheet({ step, setStep, booking, setBooking, data, timeSlots, bookedEvent, close, confirm }: { step: number; setStep: (step: number) => void; booking: { serviceId: string; barberId: string; date: string; time: string }; setBooking: (value: { serviceId: string; barberId: string; date: string; time: string }) => void; data: StoreData; timeSlots: { time: string; available: boolean }[]; bookedEvent: CalendarEvent | null; close: () => void; confirm: () => void }) {
-  const dates = Array.from({ length: 10 }, (_, index) => dateISO(index + 1));
+function BookingSheet({ step, setStep, booking, setBooking, data, timeSlots, bookedEvent, close, confirm, needsIdentity, credentials, setCredentials, busy }: { step: number; setStep: (step: number) => void; booking: { serviceId: string; barberId: string; date: string; time: string }; setBooking: (value: { serviceId: string; barberId: string; date: string; time: string }) => void; data: StoreData; timeSlots: string[]; bookedEvent: CalendarEvent | null; close: () => void; confirm: () => void; needsIdentity: boolean; credentials: Credentials; setCredentials: (value: Credentials) => void; busy: boolean }) {
+  const dates = Array.from({ length: 10 }, (_, index) => dateISO(index));
   const service = data.services.find(item => item.id === booking.serviceId);
   const barber = data.barbers.find(item => item.id === booking.barberId);
   const dayIsAvailable = (date: string) => {
     const day = new Date(`${date}T12:00:00`).getDay();
     return Boolean(data.availability[booking.barberId]?.find(item => item.weekday === day)?.enabled);
   };
-  const hasAvailableTime = timeSlots.some(slot => slot.available);
-  return <div className="sheet-backdrop"><section className="booking-sheet"><header><div><small>NOVO AGENDAMENTO</small><b>{step > 4 ? "Confirmado" : `Etapa ${step} de 4`}</b></div><button onClick={close} aria-label="Fechar"><Icon name="close" /></button></header><div className="steps"><i className={step >= 1 ? "done" : ""} /><i className={step >= 2 ? "done" : ""} /><i className={step >= 3 ? "done" : ""} /><i className={step >= 4 ? "done" : ""} /></div>{step === 1 && <div className="sheet-content"><h2>Qual serviço?</h2><div className="choice-list">{data.services.filter(item => item.active).map(item => <button key={item.id} onClick={() => { setBooking({ ...booking, serviceId: item.id }); setStep(2); }}><div><b>{item.name}</b><span>{item.description} · {item.duration} min</span></div><strong>{money.format(item.price)}</strong></button>)}</div></div>}{step === 2 && <div className="sheet-content"><button className="back-link" onClick={() => setStep(1)}><Icon name="arrow-left" />Voltar</button><h2>Com quem?</h2><div className="choice-list barber-choices">{data.barbers.filter(item => item.active).map(item => <button key={item.id} onClick={() => { setBooking({ ...booking, barberId: item.id, date: "", time: "" }); setStep(3); }}><i>{item.photo ? <img src={item.photo} alt="" /> : item.name[0]}</i><div><b>{item.name}</b><span>{item.specialty}</span></div><strong><Icon name="arrow-right" /></strong></button>)}</div></div>}{step === 3 && <div className="sheet-content"><button className="back-link" onClick={() => setStep(2)}><Icon name="arrow-left" />Voltar</button><h2>Escolha o dia</h2><p className="availability-hint">Dias em cinza não foram liberados por {barber?.name}.</p><div className="booking-dates">{dates.map(date => { const available = dayIsAvailable(date); return <button key={date} disabled={!available} className={`${booking.date === date ? "active" : ""} ${available ? "" : "unavailable"}`} onClick={() => { setBooking({ ...booking, date, time: "" }); setStep(4); }}><span>{weekday(date)}</span><b>{date.slice(-2)}</b><small>{new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</small></button>; })}</div></div>}{step === 4 && <div className="sheet-content"><button className="back-link" onClick={() => setStep(3)}><Icon name="arrow-left" />Voltar</button><h2>Melhor horário</h2><p className="booking-summary">{service?.name} com {barber?.name} · {formatDate(booking.date)}</p><p className="availability-hint">Horários em cinza já foram reservados.</p><div className="time-grid">{timeSlots.map(slot => <button key={slot.time} disabled={!slot.available} className={`${booking.time === slot.time ? "active" : ""} ${slot.available ? "" : "unavailable"}`} onClick={() => setBooking({ ...booking, time: slot.time })}>{slot.time}</button>)}</div>{!hasAvailableTime && <EmptyState title="Sem horários livres" text="Escolha outra data para continuar." />}<button className="confirm-button" disabled={!booking.time} onClick={confirm}>CONFIRMAR AGENDAMENTO <Icon name="arrow-right" /></button></div>}{step === 5 && bookedEvent && <div className="sheet-content booking-done"><div className="done-badge"><Icon name="check" /></div><h2>Horário confirmado</h2><p className="booking-summary">{bookedEvent.serviceName} com {bookedEvent.barberName}<br />{formatDate(bookedEvent.date)} às {bookedEvent.time}</p><button className="calendar-button" onClick={() => saveToCalendar(bookedEvent)}><span><Icon name="calendar" /></span><div><b>Adicionar ao calendário</b><small>Salva no celular com lembrete 1 hora antes</small></div><i><Icon name="download" /></i></button><button className="confirm-button ghost" onClick={close}>VER MEUS HORÁRIOS <Icon name="arrow-right" /></button></div>}</section></div>;
+  const hasAvailableTime = timeSlots.length > 0;
+  // O horário escolhido pode ter sumido da grade nesse meio-tempo (outra
+  // pessoa levou, ou o barbeiro acabou de bloquear) por causa da atualização
+  // automática — sem isso o cliente confirmaria um horário que já não existe.
+  const selectedTime = timeSlots.includes(booking.time) ? booking.time : "";
+  const identityReady = !needsIdentity || (credentials.name.trim().length >= 2 && credentials.phone.replace(/\D/g, "").length >= 10);
+
+  // A ficha vai sendo preenchida a cada escolha; tocar num campo já preenchido volta para ele.
+  const ticketFields = [
+    { step: 1, label: "SERVIÇO", value: service ? `${service.name} · ${money.format(service.price)}` : "" },
+    { step: 2, label: "BARBEIRO", value: barber?.name ?? "" },
+    { step: 3, label: "DIA", value: booking.date ? formatDate(booking.date) : "" },
+    { step: 4, label: "HORA", value: selectedTime },
+  ];
+
+  return <div className="sheet-backdrop"><section className="booking-sheet" aria-label="Agendamento">
+    <header>
+      <b>{step > 4 ? "Ficha carimbada" : "Sua ficha"}</b>
+      <button onClick={close} aria-label="Fechar"><Icon name="close" /></button>
+    </header>
+
+    {step <= 4 && <ol className="booking-ticket">
+      {ticketFields.map(field => {
+        const reachable = field.step < step;
+        return <li key={field.label} className={`${field.step === step ? "current" : ""} ${field.value ? "filled" : ""}`}>
+          <button type="button" disabled={!reachable} onClick={() => setStep(field.step)} aria-label={reachable ? `Trocar ${field.label.toLowerCase()}` : undefined}>
+            <small>{field.label}</small>
+            <b>{field.value || (field.step === step ? "escolhendo…" : "—")}</b>
+          </button>
+        </li>;
+      })}
+    </ol>}
+
+    {step === 1 && <div className="sheet-content">
+      <h2>Qual serviço?</h2>
+      <div className="choice-list">{data.services.filter(item => item.active).map(item => <button key={item.id} className={item.id === booking.serviceId ? "selected" : ""} onClick={() => { setBooking({ ...booking, serviceId: item.id }); setStep(booking.barberId ? 3 : 2); }}><div><b>{item.name}</b><span>{item.description} · {item.duration} min</span></div><strong>{money.format(item.price)}</strong></button>)}</div>
+    </div>}
+
+    {step === 2 && <div className="sheet-content">
+      <h2>Com quem?</h2>
+      <div className="choice-list barber-choices">{data.barbers.filter(item => item.active).map(item => <button key={item.id} className={item.id === booking.barberId ? "selected" : ""} onClick={() => { setBooking({ ...booking, barberId: item.id, date: "", time: "" }); setStep(3); }}><i>{item.photo ? <img src={item.photo} alt="" /> : item.name[0]}</i><div><b>{item.name}</b><span>{item.specialty}</span></div><strong><Icon name="arrow-right" /></strong></button>)}</div>
+    </div>}
+
+    {step === 3 && <div className="sheet-content">
+      <h2>Que dia?</h2>
+      <p className="availability-hint">Dias riscados são folga de {barber?.name}.</p>
+      <div className="booking-dates">{dates.map((date, index) => { const available = dayIsAvailable(date); return <button key={date} disabled={!available} className={`${booking.date === date ? "active" : ""} ${available ? "" : "unavailable"}`} onClick={() => { setBooking({ ...booking, date, time: "" }); setStep(4); }}><span>{index === 0 ? "hoje" : weekday(date)}</span><b>{date.slice(-2)}</b><small>{new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</small></button>; })}</div>
+    </div>}
+
+    {step === 4 && <div className="sheet-content">
+      <h2>Que horas?</h2>
+      <p className="availability-hint">Só aparecem os horários livres, e a lista se atualiza sozinha.</p>
+      <div className="time-grid">{timeSlots.map(time => <button key={time} className={selectedTime === time ? "active" : ""} onClick={() => setBooking({ ...booking, time })}>{time}</button>)}</div>
+      {!hasAvailableTime && <EmptyState title="Sem horários livres" text="Toque em DIA na ficha para escolher outra data." />}
+
+      {needsIdentity && selectedTime && <div className="booking-identity">
+        <p>Para segurar o horário, diga quem vem. Sem cadastro e sem senha.</p>
+        <label>SEU NOME<input autoComplete="name" value={credentials.name} onChange={event => setCredentials({ ...credentials, name: event.target.value })} placeholder="Como podemos te chamar?" /></label>
+        <label>WHATSAPP<input inputMode="tel" autoComplete="tel" value={credentials.phone} onChange={event => setCredentials({ ...credentials, phone: event.target.value })} placeholder="(21) 99999-9999" /></label>
+      </div>}
+
+      <button className="confirm-button" disabled={!selectedTime || !identityReady || busy} onClick={confirm}>{busy ? "CARIMBANDO…" : !selectedTime ? "ESCOLHA UM HORÁRIO" : !identityReady ? "PREENCHA NOME E WHATSAPP" : "PEGAR ESTA FICHA"} <Icon name="arrow-right" /></button>
+    </div>}
+
+    {step === 5 && bookedEvent && <div className="sheet-content booking-done">
+      <div className="done-ticket">
+        <div className="done-stamp" aria-hidden="true">CONFIRMADO</div>
+        <h2>Te esperamos</h2>
+        <dl>
+          <div><dt>SERVIÇO</dt><dd>{bookedEvent.serviceName}</dd></div>
+          <div><dt>BARBEIRO</dt><dd>{bookedEvent.barberName}</dd></div>
+          <div><dt>DIA</dt><dd>{formatDate(bookedEvent.date)}</dd></div>
+          <div><dt>HORA</dt><dd>{bookedEvent.time}</dd></div>
+        </dl>
+      </div>
+      <button className="calendar-button" onClick={() => saveToCalendar(bookedEvent)}><span><Icon name="calendar" /></span><div><b>Adicionar ao calendário</b><small>Salva no celular com lembrete 1 hora antes</small></div><i><Icon name="download" /></i></button>
+      <button className="confirm-button ghost" onClick={close}>VER MEUS HORÁRIOS <Icon name="arrow-right" /></button>
+    </div>}
+  </section></div>;
 }
 
 function BottomNav({ items, screen, onNavigate }: { items: [string, IconName, string][]; screen: Screen; onNavigate: (target: string) => void }) {
-  return <nav className="bottom-nav" aria-label="Navegação principal" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>{items.map(([target, icon, label]) => <button key={target} className={`${target === "plus" ? "nav-plus" : ""} ${screen === target ? "active" : ""}`} onClick={() => onNavigate(target)}><span><Icon name={icon} /></span>{target !== "plus" && label}</button>)}</nav>;
+  return <nav className="bottom-nav" aria-label="Navegação principal" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>{items.map(([target, icon, label]) => <button key={target} className={`${target === "plus" ? "nav-plus" : ""} ${screen === target ? "active" : ""}`} aria-label={target === "plus" ? "Agendar horário" : undefined} onClick={() => onNavigate(target)}><span><Icon name={icon} /></span>{label}</button>)}</nav>;
 }
 
 function SectionTitle({ title, action, onAction }: { overline: string; title: string; action?: string; onAction?: () => void }) { return <div className="section-heading"><h2>{title}</h2>{action && <button onClick={onAction}>{action}</button>}</div>; }

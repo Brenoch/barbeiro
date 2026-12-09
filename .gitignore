@@ -41,6 +41,7 @@ yarn-error.log*
 /.wrangler/
 /outputs/
 /work/
+/worker-configuration.d.ts
 
 # build info
 tsconfig.tsbuildinfo

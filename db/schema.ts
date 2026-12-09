@@ -6,6 +6,38 @@ export const shopSettings = sqliteTable("shop_settings", {
   id: text("id").primaryKey().default("shop"),
   shopName: text("shop_name").notNull().default("Bart do Corte"),
   neighborhood: text("neighborhood").notNull().default("Campo Grande · RJ"),
+  /** Valor da mensalidade do plano fixo. Zero desliga a cobrança automática. */
+  monthlyPlanPrice: integer("monthly_plan_price").notNull().default(0),
+});
+
+/**
+ * Cliente no plano mensal fixo. Cadastro manual — o barbeiro digita nome e
+ * telefone na hora, sem precisar existir um agendamento antes.
+ */
+export const subscribers = sqliteTable("subscribers", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull().default(""),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  /**
+   * "AAAA-MM" do último mês já lançado no faturamento, ou vazio se nunca
+   * cobrado. Evita cobrar o mesmo mês duas vezes.
+   */
+  lastBilledMonth: text("last_billed_month").notNull().default(""),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+/**
+ * Um lançamento da mensalidade. Existe pra registrar o valor cobrado em cada
+ * mês — se o preço mudar depois, os lançamentos antigos continuam com o
+ * valor de quando foram gerados, do mesmo jeito que o preço de um serviço.
+ */
+export const subscriptionCharges = sqliteTable("subscription_charges", {
+  id: text("id").primaryKey(),
+  subscriberId: text("subscriber_id").notNull(),
+  month: text("month").notNull(),
+  amount: integer("amount").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const services = sqliteTable("services", {

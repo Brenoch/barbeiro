@@ -3,7 +3,9 @@
  * runtime dos Workers. bcrypt e Argon2 exigiriam WASM sem ganho prático aqui.
  */
 
-const ITERATIONS = 210_000;
+// O runtime dos Workers (workerd) recusa PBKDF2 acima de 100.000 iterações
+// ("NotSupportedError"); esse é o teto permitido, não uma escolha nossa.
+const ITERATIONS = 100_000;
 const KEY_LENGTH = 256;
 const SALT_BYTES = 16;
 

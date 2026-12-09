@@ -5,6 +5,7 @@ import { randomId } from "@/server/password";
 import { getSession, unauthorized } from "@/server/session";
 import { notifySafely } from "@/server/notify";
 import { checkSlot, dateISO, minutes } from "@/server/store";
+import { shopClock } from "@/server/timezone";
 
 /** Só o cliente inicia agendamento por aqui. Balcão é entrega futura. */
 export async function POST(request: Request) {
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
   // Nunca no passado: nem data anterior a hoje, nem horário já passado hoje.
   const today = dateISO();
   const pastDate = date < today;
-  const pastTimeToday = date === today && minutes(time) < minutes(currentTime());
+  const pastTimeToday = date === today && minutes(time) < minutes(shopClock().time);
   if (pastDate || pastTimeToday) {
     return Response.json({ error: "Não é possível agendar num horário que já passou." }, { status: 400 });
   }
@@ -76,11 +77,6 @@ export async function POST(request: Request) {
   await notifySafely(created, "created");
 
   return Response.json({ appointment: created }, { status: 201 });
-}
-
-function currentTime() {
-  const now = new Date();
-  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 }
 
 /** O que cada papel pode transicionar. Impede pular etapa ou desfazer o que já aconteceu. */

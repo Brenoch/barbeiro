@@ -12,6 +12,7 @@ export async function PATCH(request: Request) {
     shopName?: string;
     neighborhood?: string;
     clearDemo?: boolean;
+    monthlyPlanPrice?: number;
   };
 
   if (payload.clearDemo) {
@@ -22,6 +23,15 @@ export async function PATCH(request: Request) {
   const changes: Record<string, unknown> = {};
   if (payload.shopName?.trim()) changes.shopName = payload.shopName.trim();
   if (payload.neighborhood?.trim()) changes.neighborhood = payload.neighborhood.trim();
+
+  if (payload.monthlyPlanPrice !== undefined) {
+    const price = Number(payload.monthlyPlanPrice);
+    if (!Number.isFinite(price) || price < 0) {
+      return Response.json({ error: "Informe um valor de mensalidade válido." }, { status: 400 });
+    }
+    changes.monthlyPlanPrice = price;
+  }
+
   if (Object.keys(changes).length === 0) return Response.json({ ok: true });
 
   const db = getDb();

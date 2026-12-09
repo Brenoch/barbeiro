@@ -1,17 +1,10 @@
-import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import {
-  appointments,
-  availability,
-  barbers,
-  blocks,
-  services,
-} from "@/db/schema";
+import { availability, barbers, blocks, services, subscribers, subscriptionCharges } from "@/db/schema";
 import { env } from "cloudflare:workers";
 import { finalizeStartedAppointments } from "@/server/automation";
 import { readVapidConfig, vapidPublicKey } from "@/server/webpush";
 import { getSession, touchSession } from "@/server/session";
-import { BLOCK_SLOT_MINUTES, dateISO, ensureSeed, getSettings } from "@/server/store";
+import { BLOCK_SLOT_MINUTES, dateISO, ensureSeed } from "@/server/store";
 
 /** Horário indisponível, sem dizer de quem é nem por quê. */
 type BusySlot = { barberId: string; date: string; time: string; duration: number };
@@ -22,19 +15,30 @@ type BusySlot = { barberId: string; date: string; time: string; duration: number
  * telefone nem faturamento de ninguém.
  */
 export async function GET(request: Request) {
-  await ensureSeed();
-  await finalizeStartedAppointments();
-
   const db = getDb();
-  const session = await getSession(request);
-  if (session) await touchSession(session.id);
 
-  const settings = await getSettings();
+  // Essas duas precisam rodar antes do resto (a segunda pode escrever no
+  // banco), mas cada uma já traz tudo que o restante da função precisa —
+  // nada abaixo torna a consultar `shop_settings` ou `appointments` de novo.
+  const [settings, appointmentRows] = await Promise.all([ensureSeed(), finalizeStartedAppointments()]);
+
+  const [session, [serviceRows, barberRows, availabilityRows, blockRows, subscriberRows, chargeRows]] = await Promise.all([
+    getSession(request).then(async found => {
+      if (found) await touchSession(found.id);
+      return found;
+    }),
+    // Uma viagem só ao D1 para as seis tabelas, em vez de seis.
+    db.batch([
+      db.select().from(services),
+      db.select().from(barbers),
+      db.select().from(availability),
+      db.select().from(blocks),
+      db.select().from(subscribers),
+      db.select().from(subscriptionCharges),
+    ]),
+  ]);
+
   const vapidConfig = readVapidConfig(env as unknown as Record<string, string | undefined>);
-  const serviceRows = await db.select().from(services);
-  const barberRows = await db.select().from(barbers);
-  const availabilityRows = await db.select().from(availability);
-
   const shop = {
     shopName: settings?.shopName ?? "Bart do Corte",
     neighborhood: settings?.neighborhood ?? "Campo Grande · RJ",
@@ -55,7 +59,7 @@ export async function GET(request: Request) {
   const durations = new Map(serviceRows.map(row => [row.id, row.duration]));
 
   const busySlots: BusySlot[] = [
-    ...(await db.select().from(appointments))
+    ...appointmentRows
       .filter(row => row.status !== "cancelled" && row.date >= today)
       .map(row => ({
         barberId: row.barberId,
@@ -63,7 +67,7 @@ export async function GET(request: Request) {
         time: row.time,
         duration: durations.get(row.serviceId) ?? 30,
       })),
-    ...(await db.select().from(blocks))
+    ...blockRows
       .filter(row => row.date >= today)
       .map(row => ({
         barberId: row.barberId,
@@ -87,10 +91,7 @@ export async function GET(request: Request) {
   }
 
   if (session.role === "client") {
-    const own = await db
-      .select()
-      .from(appointments)
-      .where(eq(appointments.clientId, session.clientId ?? ""));
+    const own = appointmentRows.filter(row => row.clientId === session.clientId);
 
     return Response.json({
       shop,
@@ -105,8 +106,6 @@ export async function GET(request: Request) {
 
   if (session.role === "barber") {
     const barberId = session.barberId ?? "";
-    const own = await db.select().from(appointments).where(eq(appointments.barberId, barberId));
-    const ownBlocks = await db.select().from(blocks).where(eq(blocks.barberId, barberId));
 
     return Response.json({
       shop,
@@ -115,11 +114,14 @@ export async function GET(request: Request) {
         row.id === barberId ? row : { ...row, pushSubscription: "" },
       ),
       availability: availabilityRows.filter(row => row.barberId === barberId),
-      appointments: own,
-      blocks: ownBlocks,
+      appointments: appointmentRows.filter(row => row.barberId === barberId),
+      blocks: blockRows.filter(row => row.barberId === barberId),
       busySlots,
       pushReady: Boolean(vapidConfig),
       vapidPublicKey: vapidConfig ? vapidPublicKey(vapidConfig) : "",
+      subscribers: subscriberRows,
+      subscriptionCharges: chargeRows,
+      monthlyPlanPrice: settings?.monthlyPlanPrice ?? 0,
     });
   }
 
@@ -130,7 +132,10 @@ export async function GET(request: Request) {
     availability: availabilityRows,
     pushReady: Boolean(vapidConfig),
     busySlots,
-    appointments: await db.select().from(appointments),
-    blocks: await db.select().from(blocks),
+    appointments: appointmentRows,
+    blocks: blockRows,
+    subscribers: subscriberRows,
+    subscriptionCharges: chargeRows,
+    monthlyPlanPrice: settings?.monthlyPlanPrice ?? 0,
   });
 }

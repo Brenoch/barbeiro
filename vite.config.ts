@@ -3,8 +3,10 @@ import vinext from "vinext";
 import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";
 
-const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
-  "00000000-0000-4000-8000-000000000000";
+// Banco D1 real na Cloudflare (criado no painel). Em dev local o wrangler
+// simula esse mesmo id num arquivo SQLite à parte na máquina — nunca toca o
+// banco remoto a menos que rodemos um comando explicitamente com --remote.
+const PRODUCTION_D1_DATABASE_ID = "9a829beb-990d-4f74-8908-d61e96cc923d";
 
 const { d1, r2 } = hostingConfig;
 
@@ -12,14 +14,16 @@ const { d1, r2 } = hostingConfig;
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 
 const localBindingConfig = {
+  name: "barb",
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
+  routes: [{ pattern: "bartdocorte.brenochaves.dev", custom_domain: true }],
   d1_databases: d1
     ? [
         {
           binding: d1,
-          database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          database_name: "barb",
+          database_id: PRODUCTION_D1_DATABASE_ID,
         },
       ]
     : [],
