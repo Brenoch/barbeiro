@@ -813,6 +813,7 @@ function ClientHome({ data, session, openBooking, setScreen }: { data: StoreData
         <em>VER HORÁRIOS <Icon name="arrow-right" /></em>
       </button>)}</div>
     </section>}
+    <MadeHereSection openBooking={openBooking} />
     <LookbookSection services={data.services} openBooking={openBooking} />
     <section className="map-section" id="localizacao">
       <SectionTitle overline="ONDE ESTAMOS" title="Campo Grande · RJ" />
@@ -855,6 +856,39 @@ function ClientHome({ data, session, openBooking, setScreen }: { data: StoreData
       </div>
     </footer>
   </>;
+}
+
+// Fotos reais do Instagram da barbearia (versões pequenas, para apresentação).
+const instagramCuts = [
+  { image: "/instagram/corte-desenho.webp", label: "Desenho na navalha" },
+  { image: "/instagram/corte-degrade.webp", label: "Degradê navalhado" },
+  { image: "/instagram/corte-cacheado.webp", label: "Cacheado com risco" },
+  { image: "/instagram/corte-freestyle.webp", label: "Freestyle" },
+  { image: "/instagram/corte-platinado.webp", label: "Platinado" },
+  { image: "/instagram/corte-social.webp", label: "Social com degradê" },
+  { image: "/instagram/corte-risco.webp", label: "Disfarçado com risco" },
+];
+const instagramUrl = "https://www.instagram.com/barbearia_bartdocorte/";
+
+/** Cortes feitos na casa, a equipe e o salão: o cliente conhece a barbearia antes de ir. */
+function MadeHereSection({ openBooking }: { openBooking: (preset?: BookingPreset) => void }) {
+  return <section className="made-here" aria-labelledby="made-here-title">
+    <header className="made-here-head">
+      <h2 id="made-here-title">Feito na Bart</h2>
+      <p>Cortes de verdade, saídos da nossa cadeira. Gostou de algum? Toque e marque o seu.</p>
+    </header>
+    <div className="made-here-cuts">{instagramCuts.map((cut, index) => <button key={cut.image} onClick={() => openBooking()} aria-label={`Agendar um corte como ${cut.label}`}>
+      <img src={cut.image} alt={cut.label} loading="lazy" decoding="async" width={600} height={750} />
+      <span>Nº {String(index + 1).padStart(2, "0")}</span>
+      <b>{cut.label}</b>
+    </button>)}</div>
+    <div className="made-here-house">
+      <figure className="house-team"><img src="/instagram/equipe.webp" alt="A equipe da Bart do Corte reunida no salão" loading="lazy" decoding="async" width={600} height={750} /><figcaption><b>A equipe</b><span>Estrada do Pedregoso · Campo Grande</span></figcaption></figure>
+      <figure className="house-owner"><img src="/instagram/bart.webp" alt="Bart, dono da barbearia" loading="lazy" decoding="async" width={600} height={750} /><figcaption><b>Bart</b><span>Dono da casa</span></figcaption></figure>
+      <figure className="house-room"><img src="/instagram/salao.webp" alt="O salão com as cadeiras e os espelhos iluminados" loading="lazy" decoding="async" width={600} height={750} /><figcaption><b>O salão</b><span>Cadeira livre esperando você</span></figcaption></figure>
+    </div>
+    <a className="made-here-insta" href={instagramUrl} target="_blank" rel="noreferrer"><Icon name="instagram" /> VER MAIS NO INSTAGRAM <Icon name="arrow-up-right" /></a>
+  </section>;
 }
 
 function LookbookSection({ services, openBooking }: { services: Service[]; openBooking: (preset?: BookingPreset) => void }) {

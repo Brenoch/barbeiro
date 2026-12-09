@@ -756,3 +756,48 @@ a { text-underline-offset: 4px; }
   .barber-strip > button { flex-basis: 260px; }
   .booking-ticket { margin-inline: 20px; }
 }
+
+/* Feito na Bart: fotos reais da casa, em faixa preta de ponta a ponta. */
+.made-here { margin-top: 10px; padding: 38px 0 40px; background: var(--ink); color: var(--card); border-block: 3px solid var(--ticket); }
+.made-here-head { padding: 0 16px 20px; display: grid; gap: 8px; }
+.made-here-head h2 { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(56px, 18vw, 104px); line-height: .82; text-transform: uppercase; color: var(--ticket); }
+.made-here-head p { margin: 0; max-width: 34ch; font-size: 15px; line-height: 1.45; color: var(--muted-on-ink); }
+.made-here-cuts { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 14px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
+.made-here-cuts::-webkit-scrollbar { display: none; }
+.made-here-cuts button { flex: 0 0 min(62vw, 250px); aspect-ratio: 4 / 5; position: relative; padding: 0; border: 3px solid var(--ticket); background: var(--ink-soft); overflow: hidden; scroll-snap-align: start; box-shadow: 4px 4px 0 var(--ticket-deep); transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out); }
+.made-here-cuts button:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ticket-deep); }
+.made-here-cuts button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ticket-deep); }
+.made-here-cuts img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.made-here-cuts span { position: absolute; top: 8px; left: 8px; padding: 2px 7px; background: var(--ink); color: var(--ticket); font-family: var(--display); font-size: 16px; font-weight: 900; }
+.made-here-cuts b { position: absolute; left: 0; right: 0; bottom: 0; padding: 9px 10px 8px; background: var(--ticket); color: var(--ink); border-top: 2px dashed var(--ink); font-family: var(--display); font-size: 20px; font-weight: 900; line-height: 1; text-transform: uppercase; text-align: left; }
+.made-here-house { margin: 18px 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.made-here-house figure { margin: 0; position: relative; border: 3px solid var(--ticket); background: var(--ink-soft); overflow: hidden; }
+.made-here-house img { width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+.made-here-house .house-team { grid-column: 1 / -1; }
+.made-here-house .house-team img { aspect-ratio: 4 / 3.4; object-position: center 70%; }
+.made-here-house figcaption { position: absolute; left: 0; bottom: 0; padding: 7px 10px 6px; display: grid; gap: 1px; background: var(--ink); border-top: 2px solid var(--ticket); border-right: 2px solid var(--ticket); }
+.made-here-house figcaption b { font-family: var(--display); font-size: 24px; font-weight: 900; line-height: 1; text-transform: uppercase; color: var(--ticket); }
+.made-here-house figcaption span { font-size: 12px; font-weight: 600; color: var(--muted-on-ink); }
+.made-here-insta { margin: 22px 16px 0; min-height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 10px; background: var(--ticket); color: var(--ink); border: 2px solid var(--ticket); font-family: var(--display); font-size: 21px; font-weight: 900; text-decoration: none; }
+.made-here-insta .icon { width: 20px; height: 20px; }
+.made-here-insta .icon:last-child { margin-left: auto; }
+.made-here :focus-visible { outline-color: var(--ticket); }
+@media (min-width: 560px) {
+  .made-here-head, .made-here-cuts { padding-inline: 24px; }
+  .made-here-house, .made-here-insta { margin-inline: 24px; }
+}
+@media (min-width: 900px) {
+  .made-here { padding: 64px 0 60px; }
+  .made-here-head { padding: 0 56px 28px; grid-template-columns: auto 1fr; align-items: end; gap: 32px; }
+  .made-here-head h2 { font-size: 128px; }
+  .made-here-head p { font-size: 17px; padding-bottom: 12px; }
+  .made-here-cuts { padding-inline: 56px; scroll-padding-inline: 56px; gap: 16px; }
+  .made-here-cuts button { flex-basis: 260px; }
+  .made-here-house { margin: 28px 56px 0; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+  .made-here-house .house-team { grid-column: auto; }
+  .made-here-house img, .made-here-house .house-team img { aspect-ratio: auto; height: 460px; }
+  .made-here-house .house-owner img { object-position: center 20%; }
+  .made-here-insta { margin: 28px 56px 0; width: fit-content; gap: 14px; }
+  .made-here-insta .icon:last-child { margin-left: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .made-here-cuts button { transition: none; } }
