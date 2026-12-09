@@ -16,6 +16,14 @@ colors:
   line: "#d6d2c6"
   stamp: "#c8261a"
   ok: "#2b7442"
+  ticket-hover: "#ffdd45"
+  disabled-text: "#8a867d"
+  disabled-text-soft: "#8f8b82"
+  disabled-text-strong: "#7d796f"
+  muted-faint-on-ink: "#8d897f"
+  placeholder: "#9c988e"
+  stamp-pale: "#fbe6e3"
+  ok-pale: "#cfe5d4"
 typography:
   display:
     fontFamily: "Big Shoulders, Arial Narrow, sans-serif"
@@ -54,8 +62,73 @@ typography:
     fontSize: "11px"
     fontWeight: 800
     letterSpacing: "0.08em"
+  step-12:
+    fontSize: "12px"
+  step-14:
+    fontSize: "14px"
+  step-16:
+    fontSize: "16px"
+  step-17:
+    fontSize: "17px"
+  step-18:
+    fontSize: "18px"
+  step-19:
+    fontSize: "19px"
+  step-20:
+    fontSize: "20px"
+  step-24:
+    fontSize: "24px"
+  step-26:
+    fontSize: "26px"
+  step-28:
+    fontSize: "28px"
+  step-30:
+    fontSize: "30px"
+  step-32:
+    fontSize: "32px"
+  step-34:
+    fontSize: "34px"
+  step-36:
+    fontSize: "36px"
+  step-38:
+    fontSize: "38px"
+  step-40:
+    fontSize: "40px"
+  step-44:
+    fontSize: "44px"
+  step-48:
+    fontSize: "48px"
+  step-52:
+    fontSize: "52px"
+  step-56:
+    fontSize: "56px"
+  step-60:
+    fontSize: "60px"
+  step-80:
+    fontSize: "80px"
+  step-84:
+    fontSize: "84px"
+  step-96:
+    fontSize: "96px"
+  step-110:
+    fontSize: "110px"
+  step-128:
+    fontSize: "128px"
+  fluid-1:
+    fontSize: "clamp(56px, 18vw, 104px)"
+  fluid-2:
+    fontSize: "clamp(52px, 15vw, 80px)"
+  fluid-3:
+    fontSize: "clamp(32px, 9vw, 44px)"
+  fluid-4:
+    fontSize: "clamp(120px, 12vw, 176px)"
+  fluid-5:
+    fontSize: "clamp(40px, 3.4vw, 56px)"
 rounded:
   none: "0px"
+  stub: "3px"
+  tab: "4px"
+  sheet: "14px"
   pill: "999px"
   round: "50%"
 spacing:
@@ -139,6 +212,11 @@ components:
   toggle-active:
     backgroundColor: "{colors.ticket}"
     rounded: "{rounded.pill}"
+  nav-bottom-cta:
+    backgroundColor: "{colors.ticket}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tab}"
+    height: "62px"
   nav-bottom:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.muted-on-ink}"
@@ -228,9 +306,9 @@ Paleta de três tintas de impressão (amarelo, preto, vermelho) sobre papel clar
 
 Mobile primeiro (cliente e barbeiro usam no celular). Pontos de quebra observados: 560px e 900px.
 
-- **Celular:** seções com `34px 16px`; grades de duas colunas para serviços, métricas e KPIs; lookbook em carrossel horizontal com snap; navegação inferior fixa de 74px com o botão de ficha central elevado; conteúdo reserva 86-110px embaixo para ela.
+- **Celular:** seções com `34px 16px`; grades de duas colunas para serviços, métricas e KPIs; lookbook em carrossel horizontal com snap; navegação inferior fixa de 74px com a aba AGENDAR central elevada; a moldura reserva exatamente os 74px dela, para o rodapé encostar sem faixa de papel.
 - **560px:** margens laterais sobem para 24px; métricas em três colunas; equipe e ações rápidas em duas.
-- **900px:** a navegação inferior some e a barra superior (84px) ganha navegação horizontal com o item AGENDAR em amarelo; seções a 56px de margem lateral; serviços em quatro colunas; KPIs em quatro; painel principal em `1.35fr / .9fr`; a ficha-herói deita (corpo à esquerda, canhoto de 380px à direita com picote vertical, selo sobre o picote).
+- **900px:** a navegação inferior some e a barra superior (84px) ganha navegação horizontal com AGENDAR como único bloco amarelo; seções a 56px de margem lateral; serviços em quatro colunas; KPIs em quatro; painel principal em `1.35fr / .9fr`; a ficha-herói deita (corpo à esquerda, canhoto de 380px à direita com picote vertical, selo sobre o picote).
 - **Ritmo:** espaçamentos de componente em 6, 10, 12, 14, 16 e 18px; vãos de grade 10-18px; seções 34px (celular) e 56px (desktop).
 - **Faixa de cabeçalho dos painéis:** sangra até as bordas do conteúdo com margem negativa igual ao padding da página (`-34px -16px`, `-44px -52px` no desktop).
 
@@ -250,7 +328,7 @@ Profundidade é física de papel: fichas empilhadas, sem luz. A sombra é sempre
 
 ## Shapes
 
-Cantos retos em tudo que é ficha, cartão, botão, campo e painel. O círculo é reservado a coisas que são redondas no mundo físico: selo do logo, avatares, furos do picote, botão de ficha central da navegação, pontos de status. A pílula aparece só no toggle e no botão de perfil da barra superior.
+Cantos retos em tudo que é ficha, cartão, botão, campo e painel. O círculo é reservado a coisas que são redondas no mundo físico: selo do logo, avatares, furos do picote, pontos de status. A pílula aparece só no toggle. As exceções levemente arredondadas são o botão de conta e a aba AGENDAR (3-4px) e o topo da folha de agendamento (14px).
 
 - **Contorno:** 2px preto em componentes; 3px em peças-herói, faixas e na ficha grande.
 - **Picote:** borda tracejada (3px na ficha-herói, 2px em cartões) separando corpo e canhoto, com dois furos circulares de 24px recortados na cor de fundo (`--under`).
@@ -267,7 +345,7 @@ Táteis e pesados, como teclas de máquina de senha.
 - **Ghost:** transparente, contorno preto 2px, texto preto; sobre preto o contorno e o texto viram amarelos.
 - **Perigo:** transparente, contorno e texto vermelho de carimbo.
 - **Link de ação:** Archivo 800 12-13px sublinhado com 2px e offset 5px.
-- **Hover / Active:** hover clareia o amarelo ou levanta a ficha; active afunda `translate(2px,2px)`. Desabilitado cai para opacidade .35-.55 e, quando aplicável, contorno tracejado.
+- **Hover / Active:** hover clareia o amarelo ou levanta a ficha; active afunda `translate(2px,2px)`. Desabilitado cai para opacidade .35-.55 e, quando aplicável, contorno tracejado. A exceção é o confirmar do agendamento: continua preto, com contorno amarelo tracejado, e o próprio rótulo diz o que falta (ESCOLHA UM HORÁRIO, PREENCHA NOME E WHATSAPP).
 - **Foco:** contorno 3px preto com offset 3px; amarelo dentro de superfícies pretas.
 
 ### Chips
@@ -288,11 +366,18 @@ Táteis e pesados, como teclas de máquina de senha.
 - **Error / Disabled:** erro em caixa com contorno vermelho 2px e texto vermelho; desabilitado com opacidade .45 e contorno tracejado.
 
 ### Navigation
-- **Barra superior:** preta, 74px (84px no desktop), filete amarelo de 4px embaixo, selo circular com contorno amarelo e nome em Big Shoulders amarelo. No desktop, itens em Archivo 700 14px `muted-on-ink`; ativo vira bloco amarelo com texto preto; AGENDAR é bloco amarelo em Big Shoulders.
-- **Navegação inferior (celular):** preta, 74px, filete amarelo de 3px em cima, cinco itens com rótulo 11px; ativo em amarelo; botão central de ficha circular de 58px amarelo com contorno preto e anel amarelo, elevado 14px.
+- **Barra superior:** preta, 74px (84px no desktop), filete amarelo de 4px embaixo, selo circular com contorno amarelo e nome em Big Shoulders amarelo. No desktop, itens em Archivo 700 14px `muted-on-ink`; ativo fica em texto amarelo com filete amarelo embaixo; só AGENDAR é bloco amarelo, em Big Shoulders.
+- **Botão de conta:** amarelo, cantos de 4px, com quadrado preto à direita. Sem sessão mostra "Entrar" e uma seta, também no celular; com sessão mostra as iniciais.
+- **Navegação inferior (celular):** preta, 74px, filete amarelo de 3px em cima, cinco itens com rótulo 11px; ativo em amarelo; no centro, uma aba de ficha retangular amarela (62px, cantos de 4px, contorno preto e anel amarelo, elevada 12px) com ícone de 24px e o rótulo AGENDAR em Big Shoulders. Todos os ícones têm 24px.
 
 ### Ficha-herói (componente assinatura)
 Ficha clara gigante com contorno 3px e sombra levantada, girada, sobre fundo amarelo inteiro. Corpo com o nome em display, descrição curta e dois dados rotulados sobre filete de 2px; picote tracejado amarelo com dois furos; canhoto preto com o botão de agendar em largura total. O selo do logo (118px, 140px, 220px no desktop) entra com o movimento de carimbo `stamp-in` (.6s, `cubic-bezier(.16,1,.3,1)`). No desktop a ficha deita e o selo monta sobre o picote.
+
+### Ficha de agendamento (componente assinatura)
+No topo da folha, uma ficha de quatro campos (SERVIÇO, BARBEIRO, DIA, HORA) em grade 2x2 com picotes. O campo atual é amarelo; os já preenchidos são botões que voltam ao passo. Nome e WhatsApp só aparecem depois do horário, numa caixa amarela. Ao confirmar, vira a ficha final com o carimbo e o título "Te esperamos".
+
+### Tira de barbeiros
+Cartões em rolagem horizontal com foto ou inicial grande; tocar já começa o agendamento com o barbeiro escolhido.
 
 ### Carimbo CONFIRMADO
 Após agendar, um carimbo vermelho (contorno 4px, Big Shoulders 38px, -7deg, `mix-blend-mode: multiply`) cai sobre a folha com `stamp-drop` (.55s). Ambos os carimbos ficam parados sob `prefers-reduced-motion`.
@@ -321,5 +406,5 @@ Teclado contínuo de quatro colunas: células de 52px separadas por fio preto de
 - **Don't** usar rótulo abaixo de 11px.
 - **Don't** usar vermelho fora de carimbo, erro, cancelamento ou perigo.
 - **Don't** usar sombra com desfoque, vidro fosco ou gradiente decorativo.
-- **Don't** arredondar cartões, botões ou campos; círculo só para selo, avatar, furo de picote, botão central e ponto de status.
+- **Don't** arredondar cartões, botões ou campos; círculo só para selo, avatar, furo de picote e ponto de status.
 - **Don't** usar cinza neutro como texto secundário sobre amarelo.
