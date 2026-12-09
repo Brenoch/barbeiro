@@ -778,7 +778,7 @@ a { text-underline-offset: 4px; }
 .made-here-house figcaption { position: absolute; left: 0; bottom: 0; padding: 7px 10px 6px; display: grid; gap: 1px; background: var(--ink); border-top: 2px solid var(--ticket); border-right: 2px solid var(--ticket); }
 .made-here-house figcaption b { font-family: var(--display); font-size: 24px; font-weight: 900; line-height: 1; text-transform: uppercase; color: var(--ticket); }
 .made-here-house figcaption span { font-size: 12px; font-weight: 600; color: var(--muted-on-ink); }
-.made-here-insta { margin: 22px 16px 0; min-height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 10px; background: var(--ticket); color: var(--ink); border: 2px solid var(--ticket); font-family: var(--display); font-size: 21px; font-weight: 900; text-decoration: none; }
+.made-here-insta { margin: 22px 16px 0; min-height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 10px; background: var(--ticket); color: var(--ink); border: 2px solid var(--ticket); font-family: var(--display); font-size: 20px; font-weight: 900; text-decoration: none; }
 .made-here-insta .icon { width: 20px; height: 20px; }
 .made-here-insta .icon:last-child { margin-left: auto; }
 .made-here :focus-visible { outline-color: var(--ticket); }
