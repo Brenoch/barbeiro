@@ -742,6 +742,11 @@ a { text-underline-offset: 4px; }
 .barber-strip > button:hover { transform: translate(-2px, -2px); box-shadow: var(--stack-lift); }
 .barber-strip > button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 .barber-strip .barber-avatar { width: 100%; height: 140px; margin-bottom: 10px; font-size: 80px; }
+/* A foto inteira, sem recorte: o fundo preenche o que sobrar nas laterais. */
+.barber-strip .barber-avatar.has-photo { background: var(--ink-soft); }
+.barber-strip .barber-avatar.has-photo img { object-fit: contain; }
+.next-day-label { margin: -6px 0 14px; font-size: 14px; }
+.next-day-label b { padding: 2px 8px; background: var(--ticket); border: 2px solid var(--ink); font-family: var(--display); font-size: 20px; font-weight: 900; text-transform: uppercase; }
 .barber-strip b { font-family: var(--display); font-size: 32px; font-weight: 900; line-height: .95; text-transform: uppercase; }
 .barber-strip span { font-size: 13px; color: var(--muted); }
 .barber-strip em { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; background: var(--ink); color: var(--ticket); font-size: 12px; font-style: normal; font-weight: 800; }

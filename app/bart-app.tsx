@@ -650,7 +650,7 @@ export default function BartApp() {
           {accessRequired && <AccessScreen mode={accessMode} step={accessStep} credentials={credentials} setCredentials={setCredentials} error={loginError} busy={busy} submit={submitAccess} cancel={() => { setPendingBooking(false); if (portal === "client") setScreen("home"); else window.location.assign("/"); }} />}
           {!accessRequired && <>
             {screen === "home" && role === "client" && <ClientHome data={data} session={session} openBooking={requestBooking} setScreen={setScreen} />}
-            {screen === "home" && role === "barber" && <BarberHome barberName={session?.name ?? "Barbeiro"} appointments={todayAppointments.filter(item => item.barberId === currentBarberId)} revenue={barberRevenue} />}
+            {screen === "home" && role === "barber" && <BarberHome barberName={session?.name ?? "Barbeiro"} appointments={todayAppointments.filter(item => item.barberId === currentBarberId)} allAppointments={barberAppointments} today={currentDate} revenue={barberRevenue} />}
             {screen === "home" && role === "admin" && <AdminHome data={data} revenue={revenue} todayAppointments={todayAppointments} setScreen={setScreen} />}
             {screen === "agenda" && <AgendaScreen role={role} barberId={currentBarberId} data={data} barbers={barbers} selectedDate={selectedDate} setSelectedDate={setSelectedDate} updateAppointment={updateAppointment} blockRange={blockRange} unblockRange={unblockRange} />}
             {screen === "team" && <TeamScreen data={data} openBooking={requestBooking} />}
@@ -874,12 +874,30 @@ function LookbookSection({ services, openBooking }: { services: Service[]; openB
   </section>;
 }
 
-function BarberHome({ barberName, appointments, revenue }: { barberName: string; appointments: Appointment[]; revenue: { today: number; month: number } }) {
+/** Rótulo do dia da lista de próximos clientes: "Hoje", "Amanhã" ou "qui, 12 dez". */
+function nextDayLabel(date: string, today: string) {
+  const diff = Math.round((new Date(`${date}T12:00:00`).getTime() - new Date(`${today}T12:00:00`).getTime()) / 86400000);
+  if (diff === 0) return "Hoje";
+  if (diff === 1) return "Amanhã";
+  return `${weekday(date)}, ${formatDate(date)}`;
+}
+
+function BarberHome({ barberName, appointments, allAppointments, today, revenue }: { barberName: string; appointments: Appointment[]; allAppointments: Appointment[]; today: string; revenue: { today: number; month: number } }) {
+  // Próximo corte de verdade: hoje, se ainda há cliente a atender; senão o dia
+  // mais próximo que tenha alguém marcado.
+  const pending = allAppointments.filter(item => item.status === "confirmed" && item.date >= today);
+  const nextDate = pending.reduce<string>((earliest, item) => (!earliest || item.date < earliest ? item.date : earliest), "");
+  const nextList = pending.filter(item => item.date === nextDate).sort((a, b) => a.time.localeCompare(b.time));
   return <div className="dashboard-page">
     <PageIntro overline={`BOM TRABALHO, ${barberName.toUpperCase()}`} title="Sua rotina hoje" subtitle={`${appointments.length} horários na agenda`} />
     <div className="metric-grid"><Metric label="Produção hoje" value={money.format(revenue.today)} tone="ticket" /><Metric label="Produção no mês" value={money.format(revenue.month)} /><Metric label="Agenda hoje" value={String(appointments.length)} /></div>
-    <SectionTitle overline="AGENDA DE HOJE" title="Próximos clientes" />
-    <div className="appointment-list">{appointments.map(item => <CompactAppointment key={item.id} item={item} showPhone />)}</div>
+    <SectionTitle overline="PRÓXIMOS" title="Próximos clientes" />
+    {nextList.length
+      ? <>
+          <p className="next-day-label"><b>{nextDayLabel(nextDate, today)}</b>{nextDate !== today && " · nenhum cliente a atender hoje"}</p>
+          <div className="appointment-list">{nextList.map(item => <CompactAppointment key={item.id} item={item} showPhone />)}</div>
+        </>
+      : <EmptyState title="Agenda livre" text="Nenhum cliente marcado nos próximos dias." />}
   </div>;
 }
 
@@ -1764,5 +1782,5 @@ function BottomNav({ items, screen, onNavigate }: { items: [string, IconName, st
 function SectionTitle({ title, action, onAction }: { overline: string; title: string; action?: string; onAction?: () => void }) { return <div className="section-heading"><h2>{title}</h2>{action && <button onClick={onAction}>{action}</button>}</div>; }
 function PageIntro({ title, subtitle }: { overline: string; title: string; subtitle: string }) { return <div className="page-intro"><h1>{title}</h1><p>{subtitle}</p></div>; }
 function Metric({ label, value, tone }: { label: string; value: string; tone?: string }) { return <article className={`metric ${tone ?? ""}`}><span>{label}</span><b>{value}</b></article>; }
-function CompactAppointment({ item, barber, showPhone = false }: { item: Appointment; barber?: string; showPhone?: boolean }) { return <article className="compact-appointment"><time>{item.time}</time><div><b>{item.serviceName}</b><span>{barber || (showPhone ? `${item.client} · ${item.phone}` : item.client)}</span>{item.paid && <small className="payment-paid">{item.autoCompletedAt ? "Pago automaticamente" : "Pago"}</small>}</div><strong className={`dot ${item.status}`} aria-label={`${statusLabels[item.status]}${item.paid ? ", pago" : ""}`} /></article>; }
+function CompactAppointment({ item, barber, showPhone = false }: { item: Appointment; barber?: string; showPhone?: boolean }) { return <article className="compact-appointment"><time>{item.time}</time><div><b>{item.serviceName}</b><span>{barber || (showPhone ? [item.client, item.phone].filter(Boolean).join(" · ") : item.client)}</span>{item.paid && <small className="payment-paid">{item.autoCompletedAt ? "Pago automaticamente" : "Pago"}</small>}</div><strong className={`dot ${item.status}`} aria-label={`${statusLabels[item.status]}${item.paid ? ", pago" : ""}`} /></article>; }
 function EmptyState({ title, text }: { title: string; text: string }) { return <div className="empty-state"><span><Icon name="scissors" /></span><b>{title}</b><p>{text}</p></div>; }
